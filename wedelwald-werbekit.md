@@ -1,6 +1,6 @@
-# Pfotenklar – Werbe-Kit & Launch-Plan
+# Wedelwald – Werbe-Kit & Launch-Plan
 
-Produkt: Pfotenreiniger-Becher für Hunde · Shop: Pfotenklar (Shopify)
+Produkt: Pfotenreiniger-Becher für Hunde · Shop: Wedelwald (Shopify)
 
 ## 1. Zahlen: Was bleibt pro Bestellung?
 
@@ -24,13 +24,13 @@ Ziel: CPA unter 7 €, dann bleiben etwa 4 € oder mehr Gewinn pro Bestellung.
 - **2–8 s:** Becher mit Wasser füllen, Pfote rein, 3× drehen.
 - **8–12 s:** Pfote raus, sauber. Text: *„30 Sekunden. Kein Handtuch-Drama.“*
 - **12–18 s:** Hund läuft über sauberen Boden / springt aufs Sofa.
-- **CTA:** *„Pfotenklar – Link im Profil / Jetzt sichern“*
+- **CTA:** *„Wedelwald – Link im Profil / Jetzt sichern“*
 
 ### B – „Streusalz-Warnung“ (Winter-Angle)
 - **Hook:** *„Das Streusalz an den Pfoten deines Hundes …“* (Pfote im Schnee/Salz)
 - **Inhalt:** Salz trocknet Ballen aus, Hund leckt es ab → nach dem Spaziergang kurz auswaschen.
 - **Demo:** Becher-Anwendung an der Haustür.
-- **CTA:** *„Steht bei uns jetzt an der Haustür. 👉 Pfotenklar“*
+- **CTA:** *„Steht bei uns jetzt an der Haustür. 👉 Wedelwald“*
 - ⚠️ Keine Heil- oder Gesundheitsversprechen („heilt“, „verhindert Entzündungen“). Nur „hilft, Salz und Schmutz abzuwaschen“.
 
 ### C – „Auto-Hack“ (2er-Set pushen)
@@ -44,8 +44,8 @@ Ziel: CPA unter 7 €, dann bleiben etwa 4 € oder mehr Gewinn pro Bestellung.
 ## 3. Anzeigentexte (Meta / TikTok)
 
 1. *Matschpfoten adé 🐾 Wasser rein, Pfote rein, kurz drehen – fertig. Der Pfotenreiniger für jeden Wintertag. Kostenloser Versand in DE.*
-2. *Dein Flur nach jedem Gassi? Nicht mehr. Pfotenklar löst Schlamm & Streusalz in Sekunden – ganz ohne Chemie.*
-3. *Einer für die Haustür, einer fürs Auto: Das Pfotenklar 2er-Set. Perfekt auch als Geschenk für Hundefreunde.*
+2. *Dein Flur nach jedem Gassi? Nicht mehr. Der Pfotenreiniger von Wedelwald löst Schlamm & Streusalz in Sekunden – ganz ohne Chemie.*
+3. *Einer für die Haustür, einer fürs Auto: Das Pfotenreiniger-2er-Set von Wedelwald. Perfekt auch als Geschenk für Hundefreunde.*
 
 Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flur“, „Das 2er-Set für Haustür & Auto“
 
@@ -62,7 +62,7 @@ Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flu
 ## 5. Checkliste vor dem ersten Euro Werbung
 
 - [ ] Shop in dein Shopify-Konto übernommen (Speicher-Link)
-- [ ] Shopname „Pfotenklar“ + Sprache Deutsch als Hauptsprache
+- [ ] Shopname „Wedelwald“ + Sprache Deutsch als Hauptsprache
 - [ ] Lieferant mit EU-Lager verbunden, echten Einkaufspreis + Lieferzeit geprüft, **Testbestellung an dich selbst**
 - [ ] Echte Produktfotos/Videos (vom Lieferanten oder selbst gedreht) eingebunden
 - [ ] Gewerbe angemeldet, LUCID-Registrierung (Verpackungsgesetz)
