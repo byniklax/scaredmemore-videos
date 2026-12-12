@@ -2,11 +2,11 @@
 
 Produkt: Pfotenreiniger-Becher für Hunde · Shop: Wedelwald (Shopify)
 
+> ⚠️ **Stand 12/2026: Der Pfotenreiniger ist gestrichen**, weil es ihn bei Shopify Collective nicht gibt und keine Ware aus China gekauft werden soll. Neues Hauptprodukt wird ein **Pfotenbalsam** einer Marke aus Shopify Collective. Zahlen, Videos und Texte unten werden nach dem Import auf den Balsam umgebaut. Der Streusalz-Winkel (Video B) bleibt.
+
 ## 1. Zahlen: Was bleibt pro Bestellung?
 
 > Annahme: Einkauf inkl. Versand ca. 9 € pro Becher. **Vor dem Start mit dem echten Lieferantenpreis ersetzen!**
->
-> Stand 12/2026, Lieferant CJdropshipping (SKU CJGY176534701AZ): Listenpreis ca. 1,86–2,24 $ pro Becher **ohne** Versand. Bei Versand aus China kommen die Versandkosten und seit 1. 7. 2026 pauschal 3 € EU-Zoll pro Artikel dazu. Aus dem CJ-Lager in Deutschland entfällt dieser Zoll.
 
 | | 1 Stück (S/M) | 2er-Set (S/M) |
 |---|---|---|
@@ -68,9 +68,10 @@ Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flu
 - [x] Domain wedelwald.de gekauft (IONOS) + E-Mail info@wedelwald.de eingerichtet
 - [ ] Domain mit Shopify verbinden: A `@` → `23.227.38.65`, AAAA `@` → `2620:0127:f00f:5::`, CNAME `www` → `shops.myshopify.com` (MX-/Mail-Einträge von IONOS nicht anfassen), danach in Shopify als Hauptdomain festlegen
 - [ ] Shopify: Kontakt-E-Mail + Absender-E-Mail auf info@wedelwald.de, Domain-Authentifizierung (DNS-Einträge aus Shopify) bei IONOS eintragen
-- [ ] Lieferant: CJdropshipping-App installieren, Becher (SKU CJGY176534701AZ) suchen, Größen S/M/L, Versandkosten + Lieferzeit nach DE und „Ship from Germany“ prüfen, **Muster S/M/L an dich selbst bestellen**
-- [ ] GPSR: Herstellerangaben + verantwortliche Person in der EU bei CJ anfragen, im Shop und auf Produkt/Verpackung angeben (bei eigenem Lager in DE bist du der Importeur)
-- [ ] Pfotenreiniger mit dem CJ-Artikel verbinden, Lieferzeit/Material/GPSR-Angaben im Artikel ergänzen, Status wieder auf „Aktiv“
+- [x] Pfotenreiniger-Entwurf gelöscht (kein Lieferant bei Shopify)
+- [ ] App „Shopify Collective“ installieren, Pfotenbalsam importieren (Freigabe der Marke abwarten), Marge in der App prüfen
+- [ ] Produktseite im Wedelwald-Stil, Herstellerangaben (Name, Anschrift) und Warnhinweise der Marke angeben (GPSR), nur „pflegt“, nie „heilt“
+- [ ] **Testbestellung an dich selbst** (Lieferzeit + Verpackung prüfen)
 - [ ] Echte Produktfotos/Videos (vom Lieferanten oder selbst gedreht) eingebunden
 - [ ] Gewerbe angemeldet, LUCID-Registrierung (Verpackungsgesetz)
 - [ ] Impressum + Kontaktinformationen unter Einstellungen → Richtlinien einfügen (Text aus dem Chat), in der Datenschutzerklärung die Kontakt-E-Mail auf info@wedelwald.de ändern
