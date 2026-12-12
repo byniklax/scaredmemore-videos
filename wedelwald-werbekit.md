@@ -61,8 +61,11 @@ Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flu
 
 ## 5. Checkliste vor dem ersten Euro Werbung
 
-- [ ] Shop in dein Shopify-Konto übernommen (Speicher-Link)
-- [ ] Shopname „Wedelwald“ + Sprache Deutsch als Hauptsprache
+- [x] Shop in dein Shopify-Konto übernommen (Speicher-Link)
+- [x] Shopname „Wedelwald“ + Sprache Deutsch als Hauptsprache
+- [x] Domain wedelwald.de gekauft (IONOS) + E-Mail info@wedelwald.de eingerichtet
+- [ ] Domain mit Shopify verbinden: A `@` → `23.227.38.65`, AAAA `@` → `2620:0127:f00f:5::`, CNAME `www` → `shops.myshopify.com` (MX-/Mail-Einträge von IONOS nicht anfassen), danach in Shopify als Hauptdomain festlegen
+- [ ] Shopify: Kontakt-E-Mail + Absender-E-Mail auf info@wedelwald.de, Domain-Authentifizierung (DNS-Einträge aus Shopify) bei IONOS eintragen
 - [ ] Lieferant mit EU-Lager verbunden, echten Einkaufspreis + Lieferzeit geprüft, **Testbestellung an dich selbst**
 - [ ] Echte Produktfotos/Videos (vom Lieferanten oder selbst gedreht) eingebunden
 - [ ] Gewerbe angemeldet, LUCID-Registrierung (Verpackungsgesetz)
