@@ -1,67 +1,62 @@
 # Wedelwald – Werbe-Kit & Launch-Plan
 
-Produkt: Pfotenreiniger-Becher für Hunde · Shop: Wedelwald (Shopify)
+Produkt: Pfotenbalsam für Hunde & Katzen (50 g) der Marke s`Queed, über Shopify Collective · Shop: Wedelwald (Shopify)
 
-> ⚠️ **Stand 12/2026: Der Pfotenreiniger ist gestrichen**, weil es ihn bei Shopify Collective nicht gibt und keine Ware aus China gekauft werden soll. Neues Hauptprodukt wird ein **Pfotenbalsam** einer Marke aus Shopify Collective. Zahlen, Videos und Texte unten werden nach dem Import auf den Balsam umgebaut. Der Streusalz-Winkel (Video B) bleibt.
+> Stand 12/2026: Der Pfotenreiniger ist gestrichen (kein Lieferant bei Shopify, keine Ware aus China). Hauptprodukt ist jetzt der Pfotenbalsam. Die Marke verschickt selbst, der Kunde zahlt den Versandpreis der Marke.
 
 ## 1. Zahlen: Was bleibt pro Bestellung?
 
-> Annahme: Einkauf inkl. Versand ca. 9 € pro Becher. **Vor dem Start mit dem echten Lieferantenpreis ersetzen!**
+Marge laut Shopify Collective: **20 %** vom Verkaufspreis der Marke (16,99 €).
 
-| | 1 Stück (S/M) | 2er-Set (S/M) |
+| | Preis 16,99 € | Nur falls Collective es erlaubt: 19,99 € |
 |---|---|---|
-| Verkaufspreis (brutto) | 24,95 € | 39,95 € |
-| minus 19 % MwSt. | 20,97 € netto | 33,57 € netto |
-| minus Einkauf + Versand (Annahme) | − 9,00 € | − 18,00 € |
-| minus Zahlungsgebühren (ca.) | − 1,00 € | − 1,30 € |
-| **Rohgewinn vor Werbung** | **≈ 11 €** | **≈ 14 €** |
+| Verkaufspreis (brutto) | 16,99 € | 19,99 € |
+| minus 19 % MwSt. | 14,28 € netto | 16,80 € netto |
+| minus Einkauf bei der Marke (80 % von 16,99 €, netto) | − 11,42 € | − 11,42 € |
+| minus Zahlungsgebühren (ca.) | − 0,60 € | − 0,65 € |
+| **Rohgewinn** | **≈ 2,25 €** | **≈ 4,70 €** |
 
-**Break-even-CPA ≈ 11 €**: Kostet ein Verkauf über Anzeigen mehr, machst du Verlust.
-Ziel: CPA unter 7 €, dann bleiben etwa 4 € oder mehr Gewinn pro Bestellung.
+- **Vorsteuer:** Die Rechnung oben gilt nur, wenn die Marke dir Mehrwertsteuer auf der Rechnung ausweist. Ist sie Kleinunternehmerin (keine MwSt. auf der Rechnung), kostet dich der Einkauf 13,59 € und bei 16,99 € bleibt praktisch nichts übrig. Bei der Testbestellung auf die Rechnung schauen.
+- **Ehrlich:** Mit 2–5 € pro Verkauf lohnt sich bezahlte Werbung nicht, weil ein Verkauf über Anzeigen meist mehr kostet. Der Plan ist deshalb **kostenlose Reichweite** mit eigenen Videos. Bezahlte Werbung erst, wenn Produkte mit mindestens 10 € Rohgewinn pro Bestellung im Shop sind.
 
-## 2. Drei Video-Anzeigen (9:16, 15–25 Sek., Handy reicht)
+## 2. Drei Videos (9:16, 15–25 Sek., Handy reicht)
 
-### A – „Vorher / Nachher“ (Hauptanzeige)
-- **0–2 s Hook:** Nahaufnahme matschige Pfote auf hellem Boden. Text: *„Kennst du das nach jedem Gassi?“*
-- **2–8 s:** Becher mit Wasser füllen, Pfote rein, 3× drehen.
-- **8–12 s:** Pfote raus, sauber. Text: *„30 Sekunden. Kein Handtuch-Drama.“*
-- **12–18 s:** Hund läuft über sauberen Boden / springt aufs Sofa.
-- **CTA:** *„Wedelwald – Link im Profil / Jetzt sichern“*
+### A – „Winter-Gassi-Routine“ (Hauptvideo)
+- **0–2 s Hook:** Pfoten auf verschneitem, gestreutem Gehweg. Text: *„Unsere Winter-Gassi-Routine in 15 Sekunden 🐾“*
+- **2–6 s:** Vor dem Gassi eine dünne Schicht Balsam auf die Ballen.
+- **6–10 s:** Hund tobt im Schnee.
+- **10–15 s:** Zuhause Pfoten abwischen, etwas Balsam einmassieren. Text: *„Weiche Ballen trotz Streusalz.“*
+- **CTA:** *„Pfotenbalsam bei Wedelwald – Link im Profil“*
 
-### B – „Streusalz-Warnung“ (Winter-Angle)
-- **Hook:** *„Das Streusalz an den Pfoten deines Hundes …“* (Pfote im Schnee/Salz)
-- **Inhalt:** Salz trocknet Ballen aus, Hund leckt es ab → nach dem Spaziergang kurz auswaschen.
-- **Demo:** Becher-Anwendung an der Haustür.
-- **CTA:** *„Steht bei uns jetzt an der Haustür. 👉 Wedelwald“*
-- ⚠️ Keine Heil- oder Gesundheitsversprechen („heilt“, „verhindert Entzündungen“). Nur „hilft, Salz und Schmutz abzuwaschen“.
+### B – „Streusalz-Tipp“
+- **Hook:** *„Tipp für alle Hundehalter, wenn draußen gestreut wird:“*
+- **Inhalt:** Nach dem Spaziergang Pfoten abwischen, trocknen lassen, dann Balsam auftragen. Dose und Zutaten zeigen (Bienenwachs, Sheabutter, Ringelblumenöl).
+- **CTA:** *„Steht bei uns jetzt neben der Leine. 👉 Wedelwald“*
 
-### C – „Auto-Hack“ (2er-Set pushen)
-- **Hook:** *„Dein Kofferraum nach dem Waldspaziergang 😩“*
-- **Inhalt:** Becher im Auto, Pfoten vor dem Einsteigen sauber machen.
-- **Twist:** *„Einer fürs Auto, einer für die Haustür – deshalb gibt’s das 2er-Set.“*
-- **CTA:** *„2er-Set im Shop“*
+### C – „Geschenk unter 20 €“ (Wuffnachten)
+- **Hook:** *„Wichtelgeschenk für Hundemenschen unter 20 €?“*
+- **Inhalt:** Dose auspacken, Hund schnuppert, Balsam auf die Pfote.
+- **CTA:** *„Bei Wedelwald, Link im Profil“*
 
-**Tipps für alle Videos:** In der ersten Sekunde schon Bewegung oder Matsch zeigen. Untertitel einbrennen, weil die meisten ohne Ton schauen. Echte Hunde, echtes Licht, nicht zu „werbig“. Pro Konzept 2–3 Varianten mit unterschiedlichem Hook drehen.
+⚠️ **Keine Heil- oder Gesundheitsversprechen:** nicht „heilt“, „Wundheilung“, „gegen Entzündungen“ oder „bei Verbrennungen“. Erlaubt ist Pflege: „pflegt“, „hält die Ballen weich und geschmeidig“.
 
-## 3. Anzeigentexte (Meta / TikTok)
+**Tipps für alle Videos:** In der ersten Sekunde schon Bewegung oder Schnee zeigen. Untertitel einbrennen, weil die meisten ohne Ton schauen. Echte Hunde, echtes Licht, nicht zu „werbig“. Pro Konzept 2–3 Varianten mit unterschiedlichem Hook drehen.
 
-1. *Matschpfoten adé 🐾 Wasser rein, Pfote rein, kurz drehen – fertig. Der Pfotenreiniger für jeden Wintertag. Kostenloser Versand in DE.*
-2. *Dein Flur nach jedem Gassi? Nicht mehr. Der Pfotenreiniger von Wedelwald löst Schlamm & Streusalz in Sekunden – ganz ohne Chemie.*
-3. *Einer für die Haustür, einer fürs Auto: Das Pfotenreiniger-2er-Set von Wedelwald. Perfekt auch als Geschenk für Hundefreunde.*
+## 3. Texte für die Videos (TikTok / Instagram)
 
-Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flur“, „Das 2er-Set für Haustür & Auto“
+1. *Unsere Winter-Gassi-Routine 🐾❄️ Vorher dünn Pfotenbalsam auf die Ballen, nachher abwischen und nachpflegen. Nur drei Zutaten: Bienenwachs, Sheabutter, Ringelblumenöl. Link im Profil.*
+2. *Weiche Ballen trotz Streusalz. Der Pfotenbalsam von s`Queed – hergestellt in Deutschland, jetzt bei Wedelwald.*
+3. *Geschenk für Hundemenschen unter 20 € 🎁 Pfotenbalsam für Hunde & Katzen, 50 g. Link im Profil.*
 
-## 4. Kampagnenplan (Test-Phase, 7 Tage)
+## 4. Plan: 14 Tage kostenlose Reichweite
 
-- **Budget:** 20–30 €/Tag, 1 Kampagne (Ziel: Käufe), 1 breite Zielgruppe Deutschland 25–65 (Meta findet Hundehalter selbst über die Videos), 3–6 Videos (A, B, C + Hook-Varianten).
-- **Tag 1–3:** Nichts anfassen, Meta lernt noch.
-- **Ab Tag 3 Abbruchkriterien pro Video:**
-  - CTR (Link) unter 0,8 % **und** keine „In den Warenkorb“-Aktionen nach ca. 15 € Ausgabe → Video aus.
-  - Über 25 € Ausgabe ohne Kauf → Video aus.
-- **Gewinner (CPA unter 11 €):** Budget alle 2–3 Tage um 20–30 % erhöhen, neue Hooks im selben Stil drehen.
-- **Nach 7 Tagen kein einziger Kauf bei ca. 150–200 € Ausgabe:** Erst Produktseite, Preis und Videos prüfen, dann über ein neues Produkt nachdenken.
+- Profile @wedelwald auf TikTok und Instagram anlegen, Link im Profil auf die Produktseite (`/products/pfotenbalsam`).
+- 1–2 Videos pro Tag, dieselben Videos auch als Instagram Reels und YouTube Shorts.
+- Zählen: Aufrufe, Profilbesuche, Link-Klicks, Verkäufe.
+- Videos mit vielen Aufrufen: im selben Stil mit neuem Hook nachdrehen.
+- Nach 14 Tagen entscheiden: mehr Produkte mit höherer Marge dazunehmen, dann erst bezahlte Werbung testen.
 
-## 5. Checkliste vor dem ersten Euro Werbung
+## 5. Checkliste vor dem Start
 
 - [x] Shop in dein Shopify-Konto übernommen (Speicher-Link)
 - [x] Shopname „Wedelwald“ + Sprache Deutsch als Hauptsprache
@@ -69,15 +64,16 @@ Headline-Ideen: „Saubere Pfoten in 30 Sekunden“, „Nie wieder Matsch im Flu
 - [ ] Domain mit Shopify verbinden: A `@` → `23.227.38.65`, AAAA `@` → `2620:0127:f00f:5::`, CNAME `www` → `shops.myshopify.com` (MX-/Mail-Einträge von IONOS nicht anfassen), danach in Shopify als Hauptdomain festlegen
 - [ ] Shopify: Kontakt-E-Mail + Absender-E-Mail auf info@wedelwald.de, Domain-Authentifizierung (DNS-Einträge aus Shopify) bei IONOS eintragen
 - [x] Pfotenreiniger-Entwurf gelöscht (kein Lieferant bei Shopify)
-- [ ] App „Shopify Collective“ installieren, Pfotenbalsam importieren (Freigabe der Marke abwarten), Marge in der App prüfen
-- [ ] Produktseite im Wedelwald-Stil, Herstellerangaben (Name, Anschrift) und Warnhinweise der Marke angeben (GPSR), nur „pflegt“, nie „heilt“
-- [ ] **Testbestellung an dich selbst** (Lieferzeit + Verpackung prüfen)
-- [ ] Echte Produktfotos/Videos (vom Lieferanten oder selbst gedreht) eingebunden
+- [x] App „Shopify Collective“ installiert, Pfotenbalsam importiert
+- [x] Produktseite im Wedelwald-Stil: Text ohne Heilversprechen, Grundpreis (339,80 €/kg), Herstellerangaben vom Etikett (GPSR)
+- [ ] **Testbestellung an dich selbst:** Lieferzeit, Verpackung, Versandpreis und Rechnung der Marke (mit oder ohne MwSt.?) prüfen
+- [ ] Mehr Produkte mit höherer Marge und höherem Preis (in der Collective-App Filter „Marge“ nutzen)
+- [ ] Eigene Videos gedreht (siehe Abschnitt 2)
 - [ ] Gewerbe angemeldet, LUCID-Registrierung (Verpackungsgesetz)
 - [ ] Impressum + Kontaktinformationen unter Einstellungen → Richtlinien einfügen (Text aus dem Chat), in der Datenschutzerklärung die Kontakt-E-Mail auf info@wedelwald.de ändern
 - [ ] AGB, Widerrufsbelehrung, Versandbedingungen und Datenschutz über einen Rechtstexte-Dienst mit Shopify-Anbindung (z. B. Händlerbund / IT-Recht Kanzlei)
-- [ ] Zahlungsanbieter + Versandeinstellungen (kostenloser Versand DE) aktiv
+- [ ] Zahlungsanbieter prüfen (der PayPal-Button ist schon sichtbar)
 - [ ] Meta-Pixel / TikTok-Pixel über die Shopify-Vertriebskanäle verbunden
-- [ ] Testkauf im Live-Shop durchgeführt
+- [ ] Passwort entfernen und Testkauf im Live-Shop durchführen
 
-**Hinweis:** Gewinne sind nicht garantiert. Die Zahlen oben sind Planwerte, erst die ersten 7 Tage Werbung zeigen, ob das Produkt funktioniert.
+**Hinweis:** Gewinne sind nicht garantiert. Die Zahlen oben sind Planwerte, erst echte Verkäufe zeigen, ob das Produkt funktioniert.
