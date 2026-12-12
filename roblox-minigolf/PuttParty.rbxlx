@@ -1,0 +1,3339 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="2">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- Alle Spielwerte an einem Ort. Hier kannst du das Spiel feintunen.
+local Config = {
+	GameName = "Putt Party",
+
+	-- Bahnen
+	TileSize = 4, -- Größe einer Kachel in Studs
+	FloorTop = 5, -- Höhe der Spielfläche
+	FloorThickness = 2.5,
+	WallHeight = 1.6,
+	WallThickness = 0.6,
+	HazardDepth = 1.5, -- fällt der Ball so tief unter die Spielfläche: Strafschlag
+
+	-- Ball
+	BallDiameter = 1.1,
+	MinShotSpeed = 4,
+	MaxShotSpeed = 75,
+	RestSpeed = 0.6, -- darunter gilt der Ball als liegend
+	RestTime = 0.35,
+	MaxRollTime = 25, -- Sicherheitsgrenze, falls ein Ball nie zur Ruhe kommt
+	RollingDecel = 3, -- konstante Bremsung (Studs/s²)
+	Friction = { -- exponentielle Bremsung je Untergrund (pro Sekunde)
+		Grass = 0.9,
+		Sand = 4.2,
+		Boost = 0.2,
+		Jump = 0.9,
+	},
+	BoostSpeed = 55,
+	JumpVelocity = 42,
+	JumpForwardMin = 40,
+
+	-- Loch
+	CupRadius = 1.15,
+	CupSinkMaxSpeed = 28, -- schneller: Ball rollt über das Loch
+	CupMagnetRadius = 2.6,
+	CupMagnetStrength = 20,
+
+	-- Runden
+	MaxStrokes = 8,
+	HoleTimeLimit = 90,
+	ScorecardTime = 6,
+	ResultsTime = 10,
+	QueueCountdown = 12,
+	MaxPlayersPerRound = 8,
+
+	-- Belohnungen
+	Coins = {
+		Participation = 10,
+		PerUnderPar = 5, -- pro Schlag unter Par
+		HoleInOne = 25,
+		Win = 20,
+	},
+
+	BallColors = {
+		Color3.fromRGB(255, 255, 255),
+		Color3.fromRGB(255, 90, 90),
+		Color3.fromRGB(80, 170, 255),
+		Color3.fromRGB(255, 210, 60),
+		Color3.fromRGB(170, 100, 255),
+		Color3.fromRGB(80, 230, 140),
+		Color3.fromRGB(255, 140, 40),
+		Color3.fromRGB(255, 120, 220),
+	},
+
+	Teams = {
+		{ Name = "Team Kokos", Color = Color3.fromRGB(150, 95, 55) },
+		{ Name = "Team Ananas", Color = Color3.fromRGB(255, 205, 40) },
+	},
+}
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="3">
+        <Properties>
+          <string name="Name">Courses</string>
+        </Properties>
+        <Item class="ModuleScript" referent="4">
+          <Properties>
+            <string name="Name">Tropical</string>
+            <string name="Source"><![CDATA[-- Welt 1: Tropeninsel. 9 Bahnen als ASCII-Karten.
+-- Die Zeichen sind oben in TileMap.luau erklärt. Die erste Zeile liegt am weitesten
+-- vom Betrachter entfernt; meistens steht der Abschlag (T) unten.
+--
+-- Hindernisse (obstacles), Kachel-Koordinaten als {Spalte, Zeile}:
+--   spinner: drehender Balken.   { kind = "spinner", tile = {c, r}, length = Kacheln, speed = rad/s }
+--   slider:  hin- und herfahrender Block.
+--            { kind = "slider", from = {c, r}, to = {c, r}, size = {Breite, Tiefe}, period = Sekunden }
+
+return {
+	name = "Tropeninsel",
+	theme = "tropical",
+	holes = {
+		{
+			name = "Aufwärmen",
+			par = 2,
+			map = {
+				".O.",
+				"...",
+				"...",
+				"...",
+				"...",
+				"...",
+				"...",
+				".T.",
+			},
+		},
+		{
+			name = "Die Kurve",
+			par = 2,
+			map = {
+				"....O..",
+				".......",
+				"...####",
+				"...####",
+				"...####",
+				"...####",
+				".T.####",
+			},
+		},
+		{
+			name = "Sandbank",
+			par = 3,
+			map = {
+				"..O..",
+				".....",
+				".....",
+				"ss.ss",
+				"ss.ss",
+				".....",
+				".....",
+				".s.s.",
+				".....",
+				".....",
+				"..T..",
+			},
+		},
+		{
+			name = "Windmühle",
+			par = 3,
+			map = {
+				"..O..",
+				".....",
+				".....",
+				".....",
+				"#...#",
+				"#...#",
+				"#...#",
+				".....",
+				".....",
+				"..T..",
+			},
+			obstacles = {
+				{ kind = "spinner", tile = { 3, 6 }, length = 2.8, speed = 1.4 },
+			},
+		},
+		{
+			name = "Lagune",
+			par = 3,
+			map = {
+				"...O...",
+				".......",
+				"~~~.~~~",
+				"~~~.~~~",
+				"~~~.~~~",
+				".......",
+				".......",
+				"...T...",
+			},
+		},
+		{
+			name = "Sprungschanze",
+			par = 3,
+			map = {
+				"..O..",
+				".....",
+				".....",
+				"_____",
+				"_____",
+				"JJJJJ",
+				".....",
+				".....",
+				".....",
+				"..T..",
+			},
+		},
+		{
+			name = "Turbo-Kehre",
+			par = 3,
+			map = {
+				"..<<<..",
+				".......",
+				"..###..",
+				"..###..",
+				"..###^^",
+				"..###..",
+				"O.###.T",
+				"..###..",
+			},
+		},
+		{
+			name = "Flipper",
+			par = 3,
+			map = {
+				"...O...",
+				".......",
+				".+...+.",
+				"...+...",
+				".+...+.",
+				".......",
+				"...+...",
+				".......",
+				"...T...",
+			},
+		},
+		{
+			name = "Großes Finale",
+			par = 4,
+			map = {
+				"##.O.##",
+				"#.....#",
+				".......",
+				".s...s.",
+				".......",
+				"~~...~~",
+				"~~.+.~~",
+				".......",
+				".......",
+				".......",
+				"...^...",
+				"...T...",
+			},
+			obstacles = {
+				{ kind = "slider", from = { 1, 9 }, to = { 6, 9 }, size = { 2, 1 }, period = 3.5 },
+			},
+		},
+	},
+}
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">TileMap</string>
+          <string name="Source"><![CDATA[-- Liest die ASCII-Karten der Bahnen und berechnet Böden und Banden.
+-- Reine Logik ohne Roblox-Objekte, daher auch außerhalb von Roblox testbar.
+--
+-- Zeichen:
+--   #  nichts (Sand neben der Bahn)     .  Rasen
+--   T  Abschlag                         O  Loch
+--   s  Sandbunker (bremst)              ~  Wasser (+1 Strafschlag)
+--   _  Schlucht (+1 Strafschlag)        J  Sprungschanze
+--   +  Bumper (Prellpfosten)            > < ^ v  Turbo-Feld in Pfeilrichtung
+
+local TileMap = {}
+
+local KINDS = {
+	["#"] = "void",
+	["."] = "grass",
+	["T"] = "tee",
+	["O"] = "cup",
+	["s"] = "sand",
+	["~"] = "water",
+	["_"] = "chasm",
+	["J"] = "jump",
+	["+"] = "bumper",
+	[">"] = "boost",
+	["<"] = "boost",
+	["^"] = "boost",
+	["v"] = "boost",
+}
+
+local SOLID = {
+	grass = true,
+	tee = true,
+	cup = true,
+	sand = true,
+	jump = true,
+	bumper = true,
+	boost = true,
+}
+
+local SURFACE = {
+	grass = "Grass",
+	tee = "Grass",
+	cup = "Grass",
+	bumper = "Grass",
+	sand = "Sand",
+	jump = "Jump",
+	boost = "Boost",
+}
+
+-- Richtung der Turbo-Felder als {x, z}. "^" zeigt zur ersten Zeile (kleineres z).
+TileMap.BoostDirections = {
+	[">"] = { 1, 0 },
+	["<"] = { -1, 0 },
+	["^"] = { 0, -1 },
+	["v"] = { 0, 1 },
+}
+
+function TileMap.parse(rows)
+	assert(type(rows) == "table" and #rows > 0, "Karte ist leer")
+	local width = 0
+	for _, row in rows do
+		width = math.max(width, #row)
+	end
+
+	local map = {
+		width = width,
+		height = #rows,
+		kinds = {},
+		chars = {},
+		tee = nil,
+		cup = nil,
+	}
+
+	for r, row in rows do
+		map.kinds[r] = {}
+		map.chars[r] = {}
+		for c = 1, width do
+			local ch = string.sub(row, c, c)
+			if ch == "" or ch == " " then
+				ch = "#"
+			end
+			local kind = KINDS[ch]
+			assert(kind, `Unbekanntes Zeichen '{ch}' in Zeile {r}, Spalte {c}`)
+			map.kinds[r][c] = kind
+			map.chars[r][c] = ch
+			if kind == "tee" then
+				assert(map.tee == nil, "Mehr als ein Abschlag (T)")
+				map.tee = { c, r }
+			elseif kind == "cup" then
+				assert(map.cup == nil, "Mehr als ein Loch (O)")
+				map.cup = { c, r }
+			end
+		end
+	end
+
+	assert(map.tee, "Kein Abschlag (T) in der Karte")
+	assert(map.cup, "Kein Loch (O) in der Karte")
+	return map
+end
+
+function TileMap.get(map, c, r)
+	local row = map.kinds[r]
+	if not row then
+		return "void"
+	end
+	return row[c] or "void"
+end
+
+function TileMap.char(map, c, r)
+	local row = map.chars[r]
+	if not row then
+		return "#"
+	end
+	return row[c] or "#"
+end
+
+function TileMap.isSolid(kind)
+	return SOLID[kind] == true
+end
+
+function TileMap.surfaceOf(kind)
+	return SURFACE[kind]
+end
+
+-- Bande dort, wo eine Spiel- oder Wasserfläche an "nichts" grenzt.
+local function needsWall(kind)
+	return SOLID[kind] == true or kind == "water"
+end
+
+local function wallBetween(a, b)
+	return (needsWall(a) and b == "void") or (needsWall(b) and a == "void")
+end
+
+-- Fasst gleiche Bodenkacheln einer Zeile zu Streifen zusammen (weniger Teile = schneller).
+-- Ergebnis: { {row, c1, c2, kind, char, surface} }
+function TileMap.floorRuns(map)
+	local runs = {}
+	for r = 1, map.height do
+		local c = 1
+		while c <= map.width do
+			local kind = TileMap.get(map, c, r)
+			if SOLID[kind] then
+				local surface = SURFACE[kind]
+				local ch = TileMap.char(map, c, r)
+				local key = surface == "Boost" and ch or surface
+				local c2 = c
+				while c2 + 1 <= map.width do
+					local nk = TileMap.get(map, c2 + 1, r)
+					if not SOLID[nk] then
+						break
+					end
+					local ns = SURFACE[nk]
+					local nkey = ns == "Boost" and TileMap.char(map, c2 + 1, r) or ns
+					if nkey ~= key then
+						break
+					end
+					c2 += 1
+				end
+				table.insert(runs, { row = r, c1 = c, c2 = c2, surface = surface, char = ch })
+				c = c2 + 1
+			else
+				c += 1
+			end
+		end
+	end
+	return runs
+end
+
+-- Streifen einer bestimmten Kachelart (z. B. Wasser, Schlucht)
+function TileMap.kindRuns(map, wanted)
+	local runs = {}
+	for r = 1, map.height do
+		local c = 1
+		while c <= map.width do
+			if TileMap.get(map, c, r) == wanted then
+				local c2 = c
+				while TileMap.get(map, c2 + 1, r) == wanted do
+					c2 += 1
+				end
+				table.insert(runs, { row = r, c1 = c, c2 = c2 })
+				c = c2 + 1
+			else
+				c += 1
+			end
+		end
+	end
+	return runs
+end
+
+-- Banden-Segmente auf den Gitterlinien.
+--   dir "h": Linie z = line * TileSize, von Spalte from bis to
+--   dir "v": Linie x = line * TileSize, von Zeile from bis to
+function TileMap.wallSegments(map)
+	local segments = {}
+
+	for line = 0, map.height do
+		local start = nil
+		for c = 1, map.width + 1 do
+			local has = c <= map.width and wallBetween(TileMap.get(map, c, line), TileMap.get(map, c, line + 1))
+			if has and not start then
+				start = c
+			elseif not has and start then
+				table.insert(segments, { dir = "h", line = line, from = start, to = c - 1 })
+				start = nil
+			end
+		end
+	end
+
+	for line = 0, map.width do
+		local start = nil
+		for r = 1, map.height + 1 do
+			local has = r <= map.height and wallBetween(TileMap.get(map, line, r), TileMap.get(map, line + 1, r))
+			if has and not start then
+				start = r
+			elseif not has and start then
+				table.insert(segments, { dir = "v", line = line, from = start, to = r - 1 })
+				start = nil
+			end
+		end
+	end
+
+	return segments
+end
+
+-- Prüft, ob man vom Abschlag zum Loch kommt (Wasser/Schlucht zählen als überquerbar).
+function TileMap.isReachable(map)
+	local seen = {}
+	local queue = { map.tee }
+	seen[map.tee[2] * 1000 + map.tee[1]] = true
+	local head = 1
+	while queue[head] do
+		local cur = queue[head]
+		head += 1
+		if cur[1] == map.cup[1] and cur[2] == map.cup[2] then
+			return true
+		end
+		for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			local nc, nr = cur[1] + d[1], cur[2] + d[2]
+			local key = nr * 1000 + nc
+			if not seen[key] and TileMap.get(map, nc, nr) ~= "void" then
+				seen[key] = true
+				table.insert(queue, { nc, nr })
+			end
+		end
+	end
+	return false
+end
+
+return TileMap
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="6">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="7">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">BallService</string>
+          <string name="Source"><![CDATA[-- Ballphysik: Schlag, Bremsen, Turbo, Sprung, Loch und Strafen.
+-- Die Bälle gehören dem Server, damit niemand schummeln kann.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+
+local BallService = {}
+
+local Ball = {}
+Ball.__index = Ball
+
+local RADIUS = Config.BallDiameter / 2
+local BALL_PHYSICS = PhysicalProperties.new(2, 0.3, 0.5, 1, 1)
+
+local active = {}
+local ballFolder = Instance.new("Folder")
+ballFolder.Name = "Balls"
+ballFolder.Parent = workspace
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.FilterDescendantsInstances = { ballFolder }
+rayParams.CollisionGroup = "Balls"
+rayParams.IgnoreWater = true
+
+local function horizontal(v: Vector3)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- callbacks: onRest(ball), onSunk(ball), onHazard(ball, kind)
+function BallService.create(owner: Player, hole, color: Color3, callbacks)
+	local p = Instance.new("Part")
+	p.Name = "Ball_" .. owner.UserId
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.new(Config.BallDiameter, Config.BallDiameter, Config.BallDiameter)
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.CustomPhysicalProperties = BALL_PHYSICS
+	p.CollisionGroup = "Balls"
+	p.CFrame = CFrame.new(hole.teeSpawn)
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p:SetAttribute("Owner", owner.UserId)
+	p:SetAttribute("Ready", true)
+
+	-- Schweif
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, 0.3, 0)
+	a0.Parent = p
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -0.3, 0)
+	a1.Parent = p
+	local trail = Instance.new("Trail")
+	trail.Attachment0 = a0
+	trail.Attachment1 = a1
+	trail.Color = ColorSequence.new(color)
+	trail.Transparency = NumberSequence.new(0.3, 1)
+	trail.Lifetime = 0.35
+	trail.MinLength = 0.05
+	trail.LightEmission = 0.3
+	trail.Parent = p
+
+	-- Namensschild
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(120, 22)
+	gui.StudsOffset = Vector3.new(0, 1.4, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = 60
+	gui.LightInfluence = 0
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = owner.DisplayName
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.3
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.Parent = gui
+	gui.Parent = p
+
+	p.Parent = ballFolder
+	p:SetNetworkOwner(nil)
+
+	local self = setmetatable({
+		owner = owner,
+		part = p,
+		hole = hole,
+		callbacks = callbacks,
+		state = "ready", -- ready | moving | sunk | frozen
+		lastRest = hole.teeSpawn,
+		restTimer = 0,
+		movingTime = 0,
+		jumpCooldown = 0,
+	}, Ball)
+	active[self] = true
+	return self
+end
+
+function Ball:isReady()
+	return self.state == "ready"
+end
+
+function Ball:shoot(direction: Vector3, power: number)
+	if self.state ~= "ready" then
+		return false
+	end
+	local dir = horizontal(direction)
+	if dir.Magnitude < 1e-3 or dir.Magnitude ~= dir.Magnitude then
+		return false
+	end
+	power = math.clamp(power, 0, 1)
+	local speed = Config.MinShotSpeed + (Config.MaxShotSpeed - Config.MinShotSpeed) * power
+	self.lastRest = self.part.Position
+	self.state = "moving"
+	self.restTimer = 0
+	self.movingTime = 0
+	self.part:SetAttribute("Ready", false)
+	self.part.AssemblyAngularVelocity = Vector3.zero
+	self.part.AssemblyLinearVelocity = dir.Unit * speed
+	return true
+end
+
+function Ball:freeze()
+	self.state = "frozen"
+	self.part.Anchored = true
+	self.part:SetAttribute("Ready", false)
+end
+
+function Ball:resetTo(position: Vector3)
+	self.part.AssemblyLinearVelocity = Vector3.zero
+	self.part.AssemblyAngularVelocity = Vector3.zero
+	self.part.CFrame = CFrame.new(position)
+	self.state = "ready"
+	self.restTimer = 0
+	self.part:SetAttribute("Ready", true)
+end
+
+function Ball:sink()
+	self.state = "sunk"
+	local p = self.part
+	p:SetAttribute("Ready", false)
+	p.Anchored = true
+	p.AssemblyLinearVelocity = Vector3.zero
+	local cup = self.hole.cupPos
+	local tween = TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		CFrame = CFrame.new(cup.X, cup.Y - 0.9, cup.Z),
+		Transparency = 0.6,
+	})
+	tween:Play()
+	self.callbacks.onSunk(self)
+end
+
+function Ball:destroy()
+	active[self] = nil
+	if self.part then
+		self.part:Destroy()
+	end
+end
+
+function Ball:step(dt: number)
+	if self.state == "sunk" or self.state == "frozen" then
+		return
+	end
+	local p = self.part
+	if not p.Parent then
+		active[self] = nil
+		return
+	end
+
+	local pos = p.Position
+	local v = p.AssemblyLinearVelocity
+	local hv = horizontal(v)
+	local hole = self.hole
+
+	-- Wasser oder Schlucht?
+	if pos.Y < hole.floorTop - Config.HazardDepth then
+		local kind = hole.tileAt(pos)
+		self:resetTo(self.lastRest)
+		self.callbacks.onHazard(self, kind)
+		return
+	end
+
+	-- Loch
+	local toCup = Vector3.new(hole.cupPos.X - pos.X, 0, hole.cupPos.Z - pos.Z)
+	local dist = toCup.Magnitude
+	local nearFloor = pos.Y < hole.floorTop + RADIUS + 0.4
+	if nearFloor and dist < Config.CupRadius and hv.Magnitude < Config.CupSinkMaxSpeed then
+		self:sink()
+		return
+	end
+
+	-- Bodenkontakt und Untergrund
+	local result = workspace:Raycast(pos, Vector3.new(0, -(RADIUS + 0.35), 0), rayParams)
+	local grounded = result ~= nil
+	self.jumpCooldown = math.max(0, self.jumpCooldown - dt)
+
+	if grounded then
+		local surface = result.Instance:GetAttribute("Surface") or "Grass"
+		local vy = v.Y
+
+		if surface == "Boost" then
+			local d = result.Instance:GetAttribute("BoostDir")
+			if typeof(d) == "Vector3" then
+				local along = hv:Dot(d)
+				if along < Config.BoostSpeed then
+					hv += d * (Config.BoostSpeed - along)
+				end
+				if self.state == "ready" then
+					self.state = "moving"
+					p:SetAttribute("Ready", false)
+				end
+			end
+		elseif surface == "Jump" and self.jumpCooldown <= 0 and hv.Magnitude > 3 then
+			local forward = math.max(hv.Magnitude, Config.JumpForwardMin)
+			hv = hv.Unit * forward
+			vy = Config.JumpVelocity
+			self.jumpCooldown = 0.5
+		end
+
+		-- Bremsen (Roblox-Kugeln rollen sonst fast ewig)
+		local speed = hv.Magnitude
+		if speed > 0 and surface ~= "Boost" then
+			local k = Config.Friction[surface] or Config.Friction.Grass
+			local newSpeed = math.max(0, speed * math.exp(-k * dt) - Config.RollingDecel * dt)
+			local factor = newSpeed / speed
+			hv *= factor
+			p.AssemblyAngularVelocity *= factor
+		end
+
+		-- Magnet: langsame Bälle kurz vor dem Loch fallen leichter hinein
+		if dist < Config.CupMagnetRadius and dist > 0.05 and hv.Magnitude < 10 and self.state == "moving" then
+			hv += toCup.Unit * Config.CupMagnetStrength * dt
+		end
+
+		p.AssemblyLinearVelocity = Vector3.new(hv.X, vy, hv.Z)
+		v = p.AssemblyLinearVelocity
+	end
+
+	-- Ruhe erkennen
+	if self.state == "moving" then
+		self.movingTime += dt
+		local resting = grounded and hv.Magnitude < Config.RestSpeed and math.abs(v.Y) < 1.5
+		if resting then
+			self.restTimer += dt
+		else
+			self.restTimer = 0
+		end
+		if self.restTimer >= Config.RestTime or self.movingTime > Config.MaxRollTime then
+			p.AssemblyLinearVelocity = Vector3.zero
+			p.AssemblyAngularVelocity = Vector3.zero
+			if not hole.isSolidAt(p.Position) then
+				-- Liegt irgendwo, wo er nicht sein darf: zurück
+				self:resetTo(self.lastRest)
+			else
+				self.state = "ready"
+				self.lastRest = p.Position
+				p:SetAttribute("Ready", true)
+			end
+			self.callbacks.onRest(self)
+		end
+	elseif self.state == "ready" then
+		if hv.Magnitude > 2 then
+			-- Von einem Hindernis angeschoben
+			self.state = "moving"
+			self.restTimer = 0
+			self.movingTime = 0
+			p:SetAttribute("Ready", false)
+		elseif grounded then
+			p.AssemblyLinearVelocity = Vector3.new(0, math.min(v.Y, 0), 0)
+			p.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
+end
+
+RunService.Heartbeat:Connect(function(dt)
+	for ball in active do
+		local ok, err = pcall(ball.step, ball, dt)
+		if not ok then
+			warn("Ball-Fehler:", err)
+		end
+	end
+end)
+
+return BallService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">CourseBuilder</string>
+          <string name="Source"><![CDATA[-- Baut die Bahnen aus den ASCII-Karten als echte Roblox-Teile auf.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local TileMap = require(Shared.TileMap)
+
+local CourseBuilder = {}
+
+local T = Config.TileSize
+local MARGIN = 8
+
+local COLORS = {
+	GrassA = Color3.fromRGB(96, 192, 82),
+	GrassB = Color3.fromRGB(84, 176, 72),
+	Sand = Color3.fromRGB(238, 214, 150),
+	Beach = Color3.fromRGB(246, 226, 170),
+	Wall = Color3.fromRGB(150, 98, 58),
+	Water = Color3.fromRGB(45, 150, 235),
+	Chasm = Color3.fromRGB(35, 40, 55),
+	Boost = Color3.fromRGB(255, 196, 40),
+	BoostArrow = Color3.fromRGB(255, 120, 20),
+	Jump = Color3.fromRGB(175, 90, 255),
+	Bumper = Color3.fromRGB(255, 70, 120),
+	Spinner = Color3.fromRGB(240, 240, 240),
+	Slider = Color3.fromRGB(90, 200, 255),
+}
+
+local FLOOR_PHYSICS = PhysicalProperties.new(1, 0.4, 0, 1, 100)
+local WALL_PHYSICS = PhysicalProperties.new(0.7, 0.1, 0.75, 1, 100)
+local BUMPER_PHYSICS = PhysicalProperties.new(1, 0.1, 1, 1, 100)
+local HEAVY_PHYSICS = PhysicalProperties.new(50, 0.2, 0.6, 1, 100)
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in props do
+		(p :: any)[key] = value
+	end
+	return p
+end
+
+-- Rein dekorative Teile: nicht anfassbar, nicht vom Ball-Raycast getroffen
+local function decor(props)
+	local p = part(props)
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = props.CastShadow ~= false
+	return p
+end
+
+function CourseBuilder.palm(parent, position, seed)
+	local rng = Random.new(seed)
+	local height = rng:NextNumber(9, 15)
+	local lean = rng:NextNumber(-0.25, 0.25)
+	local model = Instance.new("Model")
+	model.Name = "Palme"
+	local trunkCf = CFrame.new(position) * CFrame.Angles(lean, rng:NextNumber(0, math.pi * 2), 0)
+	decor({
+		Name = "Stamm",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(height, 1.1, 1.1),
+		CFrame = trunkCf * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		Color = Color3.fromRGB(140, 100, 60),
+		Material = Enum.Material.Wood,
+		Parent = model,
+	})
+	local top = trunkCf * CFrame.new(0, height, 0)
+	for i = 1, 6 do
+		decor({
+			Name = "Blatt",
+			Size = Vector3.new(1.4, 0.2, 7),
+			CFrame = top * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.Angles(-0.35, 0, 0) * CFrame.new(0, 0, -3.2),
+			Color = Color3.fromRGB(50, 160, 70),
+			Material = Enum.Material.Grass,
+			Parent = model,
+		})
+	end
+	decor({
+		Name = "Kokosnuss",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(1.2, 1.2, 1.2),
+		CFrame = top * CFrame.new(0.5, -0.6, 0.3),
+		Color = Color3.fromRGB(110, 70, 40),
+		Parent = model,
+	})
+	model.Parent = parent
+	return model
+end
+
+local function billboard(parent, text, size, offsetY, color)
+	local anchor = decor({
+		Name = "Schild",
+		Size = Vector3.new(1, 1, 1),
+		Transparency = 1,
+		CFrame = parent,
+	})
+	local gui = Instance.new("BillboardGui")
+	gui.Size = size
+	gui.StudsOffset = Vector3.new(0, offsetY, 0)
+	gui.MaxDistance = 140
+	gui.LightInfluence = 0
+	gui.Parent = anchor
+	local label = Instance.new("TextLabel")
+	label.Name = "Text"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+	label.BackgroundTransparency = 0.25
+	label.TextColor3 = color or Color3.new(1, 1, 1)
+	label.TextScaled = true
+	label.Font = Enum.Font.FredokaOne
+	label.Text = text
+	label.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.25, 0)
+	corner.Parent = label
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0.05, 0)
+	pad.PaddingRight = UDim.new(0.05, 0)
+	pad.Parent = label
+	return anchor, label
+end
+CourseBuilder.billboard = billboard
+
+local function buildSpinner(hole, model, ob)
+	local center = hole.tileCenter(ob.tile[1], ob.tile[2])
+	local y = hole.floorTop + 0.65
+	local base = part({
+		Name = "SpinnerBasis",
+		Size = Vector3.new(0.5, 0.5, 0.5),
+		CFrame = CFrame.new(center.X, y, center.Z),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = model,
+	})
+	local bar = part({
+		Name = "Spinner",
+		Anchored = false,
+		Size = Vector3.new(ob.length * T, 1.2, 0.7),
+		CFrame = CFrame.new(center.X, y, center.Z),
+		Color = COLORS.Spinner,
+		Material = Enum.Material.SmoothPlastic,
+		CustomPhysicalProperties = HEAVY_PHYSICS,
+		Parent = model,
+	})
+	-- Windmühlen-Optik: Mittelpfosten
+	decor({
+		Name = "Mast",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(6, 0.8, 0.8),
+		CFrame = CFrame.new(center.X, y + 3.6, center.Z) * CFrame.Angles(0, 0, math.pi / 2),
+		Color = Color3.fromRGB(200, 60, 60),
+		Parent = model,
+	})
+
+	-- Die Hauptachse (X) des Attachments zeigt nach oben: Drehung um die Senkrechte
+	local a0 = Instance.new("Attachment")
+	a0.CFrame = CFrame.Angles(0, 0, math.pi / 2)
+	a0.Parent = base
+	local a1 = Instance.new("Attachment")
+	a1.CFrame = CFrame.Angles(0, 0, math.pi / 2)
+	a1.Parent = bar
+
+	local hinge = Instance.new("HingeConstraint")
+	hinge.Attachment0 = a0
+	hinge.Attachment1 = a1
+	hinge.ActuatorType = Enum.ActuatorType.Motor
+	hinge.AngularVelocity = ob.speed or 1.4
+	hinge.MotorMaxTorque = 1e9
+	hinge.MotorMaxAcceleration = 1e9
+	hinge.Parent = bar
+
+	pcall(function()
+		bar:SetNetworkOwner(nil)
+	end)
+end
+
+local function buildSlider(hole, model, ob)
+	local w, d = ob.size[1], ob.size[2]
+	local function blockCenter(tile)
+		return hole.origin + Vector3.new((tile[1] - 1 + w / 2) * T, 0, (tile[2] - 1 + d / 2) * T)
+	end
+	local fromPos = blockCenter(ob.from)
+	local toPos = blockCenter(ob.to)
+	local delta = toPos - fromPos
+	local distance = delta.Magnitude
+	if distance < 0.01 then
+		return
+	end
+	local dir = delta.Unit
+	local y = hole.floorTop + 0.85
+
+	local base = part({
+		Name = "SliderBasis",
+		Size = Vector3.new(0.5, 0.5, 0.5),
+		CFrame = CFrame.new(fromPos.X, y, fromPos.Z),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+		Parent = model,
+	})
+	local block = part({
+		Name = "Slider",
+		Anchored = false,
+		Size = Vector3.new(w * T - 0.6, 1.6, d * T - 0.6),
+		CFrame = CFrame.new(fromPos.X, y, fromPos.Z),
+		Color = COLORS.Slider,
+		Material = Enum.Material.SmoothPlastic,
+		CustomPhysicalProperties = HEAVY_PHYSICS,
+		Parent = model,
+	})
+
+	-- Die Hauptachse (X) des Attachments zeigt in Fahrtrichtung
+	local axisFrame = CFrame.fromMatrix(Vector3.zero, dir, Vector3.yAxis)
+	local a0 = Instance.new("Attachment")
+	a0.CFrame = axisFrame
+	a0.Parent = base
+	local a1 = Instance.new("Attachment")
+	a1.CFrame = axisFrame
+	a1.Parent = block
+
+	local prismatic = Instance.new("PrismaticConstraint")
+	prismatic.Attachment0 = a0
+	prismatic.Attachment1 = a1
+	prismatic.ActuatorType = Enum.ActuatorType.Servo
+	prismatic.ServoMaxForce = 1e9
+	prismatic.Speed = distance / ((ob.period or 3.5) / 2)
+	prismatic.LowerLimit = 0
+	prismatic.UpperLimit = distance
+	prismatic.LimitsEnabled = true
+	prismatic.TargetPosition = 0
+	prismatic.Parent = block
+
+	pcall(function()
+		block:SetNetworkOwner(nil)
+	end)
+
+	task.spawn(function()
+		local half = (ob.period or 3.5) / 2
+		while block.Parent do
+			prismatic.TargetPosition = distance
+			task.wait(half)
+			prismatic.TargetPosition = 0
+			task.wait(half)
+		end
+	end)
+end
+
+-- Baut eine einzelne Bahn. origin = Ecke links oben auf Höhe der Spielfläche.
+function CourseBuilder.buildHole(def, index, origin, parent)
+	local map = TileMap.parse(def.map)
+	local floorTop = origin.Y
+	local model = Instance.new("Model")
+	model.Name = string.format("Bahn%02d", index)
+
+	local hole = {
+		index = index,
+		name = def.name,
+		par = def.par,
+		map = map,
+		origin = origin,
+		floorTop = floorTop,
+		model = model,
+		size = Vector3.new(map.width * T, 0, map.height * T),
+	}
+
+	function hole.tileCenter(c, r)
+		return origin + Vector3.new((c - 0.5) * T, 0, (r - 0.5) * T)
+	end
+
+	function hole.tileAt(position)
+		local c = math.floor((position.X - origin.X) / T) + 1
+		local r = math.floor((position.Z - origin.Z) / T) + 1
+		return TileMap.get(map, c, r), c, r
+	end
+
+	function hole.isSolidAt(position)
+		return TileMap.isSolid((hole.tileAt(position)))
+	end
+
+	local radius = Config.BallDiameter / 2
+	hole.teeSpawn = hole.tileCenter(map.tee[1], map.tee[2]) + Vector3.new(0, radius + 0.05, 0)
+	hole.cupPos = hole.tileCenter(map.cup[1], map.cup[2])
+
+	-- Sandinsel unter der Bahn
+	local islandSize = Vector3.new(map.width * T + MARGIN * 2, 8, map.height * T + MARGIN * 2)
+	local islandTop = floorTop - Config.FloorThickness
+	part({
+		Name = "Insel",
+		Size = islandSize,
+		CFrame = CFrame.new(origin + Vector3.new(map.width * T / 2, -Config.FloorThickness - 4, map.height * T / 2)),
+		Color = COLORS.Beach,
+		Material = Enum.Material.Sand,
+		Parent = model,
+	})
+
+	-- Böden
+	local thick = Config.FloorThickness
+	for _, run in TileMap.floorRuns(map) do
+		local len = run.c2 - run.c1 + 1
+		local center = origin + Vector3.new((run.c1 - 1 + len / 2) * T, -thick / 2, (run.row - 0.5) * T)
+		local floor = part({
+			Name = "Boden_" .. run.surface,
+			Size = Vector3.new(len * T, thick, T),
+			CFrame = CFrame.new(center),
+			CustomPhysicalProperties = FLOOR_PHYSICS,
+			Parent = model,
+		})
+		floor:SetAttribute("Surface", run.surface)
+		if run.surface == "Grass" then
+			floor.Material = Enum.Material.Grass
+			floor.Color = (run.row % 2 == 0) and COLORS.GrassA or COLORS.GrassB
+		elseif run.surface == "Sand" then
+			floor.Material = Enum.Material.Sand
+			floor.Color = COLORS.Sand
+		elseif run.surface == "Jump" then
+			floor.Material = Enum.Material.Neon
+			floor.Color = COLORS.Jump
+		elseif run.surface == "Boost" then
+			floor.Material = Enum.Material.SmoothPlastic
+			floor.Color = COLORS.Boost
+			local d = TileMap.BoostDirections[run.char]
+			local dir = Vector3.new(d[1], 0, d[2])
+			floor:SetAttribute("BoostDir", dir)
+			-- Pfeile (zwei Winkel ">>") auf jedem Feld
+			local side = Vector3.new(-dir.Z, 0, dir.X)
+			for c = run.c1, run.c2 do
+				local tc = hole.tileCenter(c, run.row) + Vector3.new(0, 0.07, 0)
+				for _, shift in { 0.9, -0.5 } do
+					local tip = tc + dir * shift
+					for _, s in { 1, -1 } do
+						local tail = tip - dir * 1.1 + side * (1.1 * s)
+						local mid = (tip + tail) / 2
+						decor({
+							Name = "Pfeil",
+							Size = Vector3.new(0.4, 0.1, (tip - tail).Magnitude + 0.4),
+							CFrame = CFrame.lookAt(mid, tip),
+							Color = COLORS.BoostArrow,
+							Material = Enum.Material.Neon,
+							Parent = model,
+						})
+					end
+				end
+			end
+		end
+	end
+
+	-- Wasser
+	for _, run in TileMap.kindRuns(map, "water") do
+		local len = run.c2 - run.c1 + 1
+		decor({
+			Name = "Wasser",
+			Size = Vector3.new(len * T, 0.3, T),
+			CFrame = CFrame.new(origin + Vector3.new((run.c1 - 1 + len / 2) * T, -0.75, (run.row - 0.5) * T)),
+			Color = COLORS.Water,
+			Material = Enum.Material.Glass,
+			Transparency = 0.25,
+			CastShadow = false,
+			Parent = model,
+		})
+	end
+
+	-- Schlucht: dunkler Boden
+	for _, run in TileMap.kindRuns(map, "chasm") do
+		local len = run.c2 - run.c1 + 1
+		decor({
+			Name = "Schlucht",
+			Size = Vector3.new(len * T, 0.1, T),
+			CFrame = CFrame.new(origin + Vector3.new((run.c1 - 1 + len / 2) * T, islandTop - floorTop + 0.06, (run.row - 0.5) * T)),
+			Color = COLORS.Chasm,
+			Material = Enum.Material.Slate,
+			Parent = model,
+		})
+	end
+
+	-- Banden
+	local wt, wh = Config.WallThickness, Config.WallHeight
+	local wallY = floorTop + (wh - thick) / 2
+	for _, seg in TileMap.wallSegments(map) do
+		local len = (seg.to - seg.from + 1) * T + wt
+		local mid = (seg.from - 1 + seg.to) / 2 * T + T / 2
+		local size, pos
+		if seg.dir == "h" then
+			size = Vector3.new(len, wh + thick, wt)
+			pos = Vector3.new(origin.X + mid, wallY, origin.Z + seg.line * T)
+		else
+			size = Vector3.new(wt, wh + thick, len)
+			pos = Vector3.new(origin.X + seg.line * T, wallY, origin.Z + mid)
+		end
+		part({
+			Name = "Bande",
+			Size = size,
+			CFrame = CFrame.new(pos),
+			Color = COLORS.Wall,
+			Material = Enum.Material.WoodPlanks,
+			CustomPhysicalProperties = WALL_PHYSICS,
+			Parent = model,
+		})
+	end
+
+	-- Bumper, Abschlag, Loch
+	for r = 1, map.height do
+		for c = 1, map.width do
+			local kind = TileMap.get(map, c, r)
+			local tc = hole.tileCenter(c, r)
+			if kind == "bumper" then
+				local h = wh + 0.6
+				part({
+					Name = "Bumper",
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(h, 2.2, 2.2),
+					CFrame = CFrame.new(tc + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+					Color = COLORS.Bumper,
+					Material = Enum.Material.Neon,
+					CustomPhysicalProperties = BUMPER_PHYSICS,
+					Parent = model,
+				})
+			elseif kind == "tee" then
+				decor({
+					Name = "Abschlag",
+					Size = Vector3.new(T - 0.8, 0.06, T - 0.8),
+					CFrame = CFrame.new(tc + Vector3.new(0, 0.03, 0)),
+					Color = Color3.fromRGB(150, 230, 130),
+					Material = Enum.Material.SmoothPlastic,
+					Parent = model,
+				})
+			elseif kind == "cup" then
+				decor({
+					Name = "LochRand",
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(0.04, Config.CupRadius * 2 + 0.5, Config.CupRadius * 2 + 0.5),
+					CFrame = CFrame.new(tc + Vector3.new(0, 0.02, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+					Color = Color3.new(1, 1, 1),
+					Material = Enum.Material.SmoothPlastic,
+					Parent = model,
+				})
+				decor({
+					Name = "Loch",
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(0.05, Config.CupRadius * 2, Config.CupRadius * 2),
+					CFrame = CFrame.new(tc + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+					Color = Color3.fromRGB(15, 15, 15),
+					Material = Enum.Material.SmoothPlastic,
+					Parent = model,
+				})
+				decor({
+					Name = "Fahnenmast",
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(7, 0.18, 0.18),
+					CFrame = CFrame.new(tc + Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+					Color = Color3.new(1, 1, 1),
+					Parent = model,
+				})
+				decor({
+					Name = "Fahne",
+					Size = Vector3.new(0.08, 1.3, 2),
+					CFrame = CFrame.new(tc + Vector3.new(0, 6.3, 1.05)),
+					Color = Color3.fromRGB(255, 60, 60),
+					Material = Enum.Material.Fabric,
+					Parent = model,
+				})
+			end
+		end
+	end
+
+	-- Schild am Abschlag
+	local teeTile = hole.tileCenter(map.tee[1], map.tee[2])
+	local signAnchor = billboard(
+		CFrame.new(teeTile + Vector3.new(0, 0, T * 0.9)),
+		`Bahn {index} · {def.name} · Par {def.par}`,
+		UDim2.fromOffset(260, 44),
+		6
+	)
+	signAnchor.Parent = model
+
+	model.Parent = parent
+
+	-- Hindernisse (brauchen Workspace für die Physik)
+	for _, ob in def.obstacles or {} do
+		if ob.kind == "spinner" then
+			buildSpinner(hole, model, ob)
+		elseif ob.kind == "slider" then
+			buildSlider(hole, model, ob)
+		end
+	end
+
+	-- Palmen auf leeren Feldern und am Rand
+	local rng = Random.new(index * 97 + 13)
+	for r = 1, map.height do
+		for c = 1, map.width do
+			if TileMap.get(map, c, r) == "void" and rng:NextNumber() < 0.3 then
+				CourseBuilder.palm(model, hole.tileCenter(c, r) + Vector3.new(0, islandTop - floorTop, 0), rng:NextInteger(1, 1e6))
+			end
+		end
+	end
+	for _ = 1, 4 do
+		local side = rng:NextInteger(0, 1) == 0 and -MARGIN * 0.6 or map.width * T + MARGIN * 0.6
+		local z = rng:NextNumber(0, map.height * T)
+		CourseBuilder.palm(model, origin + Vector3.new(side, islandTop - floorTop, z), rng:NextInteger(1, 1e6))
+	end
+
+	return hole
+end
+
+-- Baut eine ganze Welt. Die Bahnen liegen nebeneinander entlang der X-Achse.
+function CourseBuilder.buildCourse(courseDef, start: Vector3)
+	local folder = Instance.new("Folder")
+	folder.Name = "Welt_" .. courseDef.name
+	folder.Parent = workspace
+
+	local gap = MARGIN * 2 + 6
+	local totalWidth = 0
+	local maps = {}
+	for i, def in courseDef.holes do
+		maps[i] = TileMap.parse(def.map)
+		totalWidth += maps[i].width * T
+	end
+	totalWidth += gap * (#courseDef.holes - 1)
+
+	local course = { name = courseDef.name, holes = {}, folder = folder }
+	local x = start.X - totalWidth / 2
+	for i, def in courseDef.holes do
+		local origin = Vector3.new(x, start.Y, start.Z)
+		course.holes[i] = CourseBuilder.buildHole(def, i, origin, folder)
+		x += maps[i].width * T + gap
+		if i % 3 == 0 then
+			RunService.Heartbeat:Wait()
+		end
+	end
+	return course
+end
+
+return CourseBuilder
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">DataService</string>
+          <string name="Source"><![CDATA[-- Speichert Münzen und Statistiken (DataStore).
+-- In Roblox Studio funktioniert das nur mit "Enable Studio Access to API Services"
+-- (Game Settings > Security). Ohne das läuft alles, wird aber nicht gespeichert.
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+
+local DataService = {}
+
+local DEFAULTS = {
+	coins = 0,
+	holeInOnes = 0,
+	roundsPlayed = 0,
+	wins = 0,
+}
+
+local store = nil
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore("PuttParty_v1")
+	end)
+	if ok then
+		store = result
+	else
+		warn("DataStore nicht verfügbar, Fortschritt wird nicht gespeichert:", result)
+	end
+end
+
+local profiles = {} -- [Player] = { data = {...}, canSave = bool, dirty = bool }
+
+local function key(player: Player)
+	return "u_" .. player.UserId
+end
+
+local function updateLeaderstats(player: Player)
+	local profile = profiles[player]
+	local stats = player:FindFirstChild("leaderstats")
+	if not profile or not stats then
+		return
+	end
+	stats:FindFirstChild("Münzen").Value = profile.data.coins
+	stats:FindFirstChild("Hole-in-One").Value = profile.data.holeInOnes
+end
+
+function DataService.load(player: Player)
+	local data = table.clone(DEFAULTS)
+	local canSave = false
+	if store then
+		local ok, result = pcall(function()
+			return store:GetAsync(key(player))
+		end)
+		if ok then
+			canSave = true
+			if type(result) == "table" then
+				for k, v in result do
+					data[k] = v
+				end
+			end
+		else
+			warn("Konnte Daten nicht laden (in Studio: API-Zugriff aktivieren):", result)
+		end
+	end
+	profiles[player] = { data = data, canSave = canSave, dirty = false }
+
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local coins = Instance.new("IntValue")
+	coins.Name = "Münzen"
+	coins.Parent = stats
+	local hio = Instance.new("IntValue")
+	hio.Name = "Hole-in-One"
+	hio.Parent = stats
+	stats.Parent = player
+	updateLeaderstats(player)
+end
+
+function DataService.save(player: Player)
+	local profile = profiles[player]
+	if not profile or not profile.canSave or not profile.dirty or not store then
+		return
+	end
+	local ok, err = pcall(function()
+		store:SetAsync(key(player), profile.data)
+	end)
+	if ok then
+		profile.dirty = false
+	else
+		warn("Speichern fehlgeschlagen:", err)
+	end
+end
+
+function DataService.add(player: Player, field: string, amount: number)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+	profile.data[field] = (profile.data[field] or 0) + amount
+	profile.dirty = true
+	updateLeaderstats(player)
+end
+
+function DataService.get(player: Player, field: string)
+	local profile = profiles[player]
+	return profile and profile.data[field] or 0
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	DataService.save(player)
+	profiles[player] = nil
+end)
+
+game:BindToClose(function()
+	for player in profiles do
+		task.spawn(DataService.save, player)
+	end
+	task.wait(2)
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for player in profiles do
+			task.spawn(DataService.save, player)
+		end
+	end
+end)
+
+return DataService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">LobbyBuilder</string>
+          <string name="Source"><![CDATA[-- Baut die Lobby (Clubhaus-Insel) mit Spawn und den Spielfeldern für die Modi.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+local CourseBuilder = require(script.Parent.CourseBuilder)
+
+local LobbyBuilder = {}
+
+LobbyBuilder.Modes = {
+	{
+		key = "solo",
+		title = "SOLO",
+		subtitle = "Alleine spielen",
+		color = Color3.fromRGB(70, 220, 120),
+		x = -30,
+	},
+	{
+		key = "ffa",
+		title = "JEDER GEGEN JEDEN",
+		subtitle = "Mit Freunden & allen hier",
+		color = Color3.fromRGB(70, 160, 255),
+		x = 0,
+	},
+	{
+		key = "teams",
+		title = "TEAMS",
+		subtitle = "Kokos gegen Ananas",
+		color = Color3.fromRGB(255, 90, 90),
+		x = 30,
+	},
+}
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		(p :: any)[k] = v
+	end
+	return p
+end
+
+function LobbyBuilder.build()
+	local top = Config.FloorTop
+	local folder = Instance.new("Folder")
+	folder.Name = "Lobby"
+	folder.Parent = workspace
+
+	-- Insel
+	part({
+		Name = "Strand",
+		Size = Vector3.new(140, 8, 110),
+		CFrame = CFrame.new(0, top - 5.5, 0),
+		Color = Color3.fromRGB(246, 226, 170),
+		Material = Enum.Material.Sand,
+		Parent = folder,
+	})
+	part({
+		Name = "Wiese",
+		Size = Vector3.new(120, 3, 90),
+		CFrame = CFrame.new(0, top - 1.5, 0),
+		Color = Color3.fromRGB(100, 190, 85),
+		Material = Enum.Material.Grass,
+		Parent = folder,
+	})
+
+	-- Steg zur Golfanlage
+	part({
+		Name = "Steg",
+		Size = Vector3.new(10, 1, 30),
+		CFrame = CFrame.new(0, top - 0.5, 58),
+		Color = Color3.fromRGB(170, 120, 75),
+		Material = Enum.Material.WoodPlanks,
+		Parent = folder,
+	})
+
+	-- Spawn
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "Spawn"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(10, 1, 10)
+	spawn.CFrame = CFrame.new(0, top + 0.5, -25)
+	spawn.Color = Color3.fromRGB(255, 255, 255)
+	spawn.Material = Enum.Material.SmoothPlastic
+	spawn.Duration = 0
+	spawn.Neutral = true
+	spawn.TopSurface = Enum.SurfaceType.Smooth
+	spawn.Parent = folder
+
+	-- Clubhaus (einfache Hütte)
+	local hutCenter = Vector3.new(0, top, -40)
+	for _, offset in { Vector3.new(-14, 0, -5), Vector3.new(14, 0, -5), Vector3.new(-14, 0, 5), Vector3.new(14, 0, 5) } do
+		part({
+			Name = "Pfosten",
+			Size = Vector3.new(1.5, 12, 1.5),
+			CFrame = CFrame.new(hutCenter + offset + Vector3.new(0, 6, 0)),
+			Color = Color3.fromRGB(140, 95, 55),
+			Material = Enum.Material.Wood,
+			Parent = folder,
+		})
+	end
+	part({
+		Name = "Dach",
+		Size = Vector3.new(34, 1.5, 16),
+		CFrame = CFrame.new(hutCenter + Vector3.new(0, 12.5, 0)),
+		Color = Color3.fromRGB(215, 175, 95),
+		Material = Enum.Material.Fabric,
+		Parent = folder,
+	})
+
+	-- Titel
+	local titleAnchor = part({
+		Name = "Titel",
+		Size = Vector3.new(1, 1, 1),
+		Transparency = 1,
+		CanCollide = false,
+		CFrame = CFrame.new(hutCenter + Vector3.new(0, 17, 0)),
+		Parent = folder,
+	})
+	local titleGui = Instance.new("BillboardGui")
+	titleGui.Size = UDim2.fromOffset(520, 110)
+	titleGui.LightInfluence = 0
+	titleGui.MaxDistance = 300
+	titleGui.Parent = titleAnchor
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.fromScale(1, 1)
+	title.BackgroundTransparency = 1
+	title.Text = "⛳ " .. string.upper(Config.GameName)
+	title.TextColor3 = Color3.fromRGB(255, 230, 80)
+	title.TextStrokeTransparency = 0
+	title.TextStrokeColor3 = Color3.fromRGB(120, 60, 0)
+	title.Font = Enum.Font.FredokaOne
+	title.TextScaled = true
+	title.Parent = titleGui
+
+	-- Spielfelder
+	local pads = {}
+	for _, mode in LobbyBuilder.Modes do
+		local pad = part({
+			Name = "Feld_" .. mode.key,
+			Size = Vector3.new(14, 0.4, 14),
+			CFrame = CFrame.new(mode.x, top + 0.2, 15),
+			Color = mode.color,
+			Material = Enum.Material.Neon,
+			Transparency = 0.15,
+			Parent = folder,
+		})
+		part({
+			Name = "Rand",
+			Size = Vector3.new(15.5, 0.3, 15.5),
+			CFrame = CFrame.new(mode.x, top + 0.1, 15),
+			Color = Color3.new(1, 1, 1),
+			Material = Enum.Material.SmoothPlastic,
+			Parent = folder,
+		})
+
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.fromOffset(240, 110)
+		gui.StudsOffset = Vector3.new(0, 7, 0)
+		gui.LightInfluence = 0
+		gui.MaxDistance = 120
+		gui.Parent = pad
+
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.fromScale(1, 1)
+		frame.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+		frame.BackgroundTransparency = 0.2
+		frame.Parent = gui
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 14)
+		corner.Parent = frame
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = mode.color
+		stroke.Thickness = 3
+		stroke.Parent = frame
+
+		local function label(name, y, h, text, color)
+			local l = Instance.new("TextLabel")
+			l.Name = name
+			l.Position = UDim2.fromScale(0.05, y)
+			l.Size = UDim2.fromScale(0.9, h)
+			l.BackgroundTransparency = 1
+			l.Text = text
+			l.TextColor3 = color
+			l.TextScaled = true
+			l.Font = Enum.Font.FredokaOne
+			l.Parent = frame
+			return l
+		end
+		label("Titel", 0.06, 0.36, mode.title, mode.color)
+		label("Untertitel", 0.42, 0.22, mode.subtitle, Color3.fromRGB(220, 220, 220))
+		local status = label("Status", 0.68, 0.24, "Stell dich hierher!", Color3.new(1, 1, 1))
+
+		pads[mode.key] = { part = pad, status = status, mode = mode }
+	end
+
+	-- Palmen rund um die Lobby
+	local rng = Random.new(42)
+	for i = 1, 14 do
+		local angle = (i / 14) * math.pi * 2
+		local pos = Vector3.new(math.cos(angle) * 62, top - 1.5, math.sin(angle) * 48)
+		if math.abs(pos.X) > 8 or pos.Z < 30 then
+			CourseBuilder.palm(folder, pos, rng:NextInteger(1, 1e6))
+		end
+	end
+
+	return {
+		folder = folder,
+		spawn = spawn,
+		spawnCFrame = spawn.CFrame + Vector3.new(0, 3.5, 0),
+		pads = pads,
+	}
+end
+
+return LobbyBuilder
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="12">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- Startpunkt des Servers: Welt bauen, Spieler laden, Runden starten.
+local Lighting = game:GetService("Lighting")
+local PhysicsService = game:GetService("PhysicsService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+Players.CharacterAutoLoads = false
+
+-- Kollisionsgruppen: Bälle gehen durch andere Bälle und durch Spielfiguren
+PhysicsService:RegisterCollisionGroup("Balls")
+PhysicsService:RegisterCollisionGroup("Characters")
+PhysicsService:CollisionGroupSetCollidable("Balls", "Balls", false)
+PhysicsService:CollisionGroupSetCollidable("Balls", "Characters", false)
+
+-- Kommunikation mit den Spielern
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+local shoot = Instance.new("RemoteEvent")
+shoot.Name = "Shoot"
+shoot.Parent = remotes
+local gameEvent = Instance.new("RemoteEvent")
+gameEvent.Name = "GameEvent"
+gameEvent.Parent = remotes
+remotes.Parent = ReplicatedStorage
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Tropical = require(Shared.Courses.Tropical)
+local CourseBuilder = require(script.Parent.CourseBuilder)
+local LobbyBuilder = require(script.Parent.LobbyBuilder)
+local DataService = require(script.Parent.DataService)
+local RoundService = require(script.Parent.RoundService)
+
+-- Licht und Stimmung: sonniger Nachmittag
+Lighting.ClockTime = 14.5
+Lighting.Brightness = 2.6
+Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 160)
+Lighting.EnvironmentDiffuseScale = 0.6
+Lighting.EnvironmentSpecularScale = 0.6
+local atmosphere = Instance.new("Atmosphere")
+atmosphere.Density = 0.25
+atmosphere.Haze = 0.6
+atmosphere.Color = Color3.fromRGB(200, 230, 255)
+atmosphere.Parent = Lighting
+local color = Instance.new("ColorCorrectionEffect")
+color.Saturation = 0.15
+color.Contrast = 0.05
+color.Parent = Lighting
+
+-- Ozean
+local terrain = workspace.Terrain
+terrain.WaterColor = Color3.fromRGB(30, 170, 210)
+terrain.WaterTransparency = 0.6
+terrain.WaterWaveSize = 0.15
+terrain:FillBlock(CFrame.new(0, -10, 80), Vector3.new(1100, 20, 700), Enum.Material.Water)
+
+-- Alte Baseplate entfernen, falls vorhanden
+local baseplate = workspace:FindFirstChild("Baseplate")
+if baseplate then
+	baseplate:Destroy()
+end
+
+-- Welt bauen
+local lobby = LobbyBuilder.build()
+local course = CourseBuilder.buildCourse(Tropical, Vector3.new(0, Config.FloorTop, 72))
+RoundService.init(course, lobby, gameEvent)
+
+shoot.OnServerEvent:Connect(RoundService.onShoot)
+
+-- Spieler
+local function setCollisionGroup(instance: Instance)
+	if instance:IsA("BasePart") then
+		instance.CollisionGroup = "Characters"
+	end
+end
+
+local function onCharacterAdded(player: Player, character: Model)
+	for _, d in character:GetDescendants() do
+		setCollisionGroup(d)
+	end
+	character.DescendantAdded:Connect(setCollisionGroup)
+
+	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	humanoid.Died:Connect(function()
+		task.wait(3)
+		if player.Parent then
+			player:LoadCharacter()
+		end
+	end)
+
+	RoundService.onCharacterAdded(player)
+end
+
+local function onPlayerAdded(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+	task.spawn(DataService.load, player)
+	player:LoadCharacter()
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+
+Players.PlayerRemoving:Connect(RoundService.onPlayerRemoving)
+
+print(`{Config.GameName} ist bereit! {#course.holes} Bahnen gebaut.`)
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">RoundService</string>
+          <string name="Source"><![CDATA[-- Rundenablauf: Warteschlangen an den Spielfeldern, Bahnen nacheinander spielen,
+-- Punkte zählen, Scorecard, Ergebnis und Münzen.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+local BallService = require(script.Parent.BallService)
+local DataService = require(script.Parent.DataService)
+
+local RoundService = {}
+
+local course, lobby, gameEvent
+local playerRound = {} -- [Player] = Round
+local rounds = {} -- aktive Runden
+
+local MODE_NAMES = {
+	solo = "Solo",
+	ffa = "Jeder gegen Jeden",
+	teams = "Teams",
+}
+
+local function now()
+	return workspace:GetServerTimeNow()
+end
+
+local function send(player: Player, payload)
+	if player.Parent then
+		gameEvent:FireClient(player, payload)
+	end
+end
+
+local function flat(v: Vector3)
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function scoreName(strokes: number, par: number)
+	if strokes == 1 then
+		return "HOLE IN ONE!"
+	end
+	local diff = strokes - par
+	if diff <= -3 then
+		return "Albatros!"
+	elseif diff == -2 then
+		return "Eagle!"
+	elseif diff == -1 then
+		return "Birdie!"
+	elseif diff == 0 then
+		return "Par"
+	elseif diff == 1 then
+		return "Bogey"
+	elseif diff == 2 then
+		return "Doppel-Bogey"
+	end
+	return "+" .. diff
+end
+
+local function scoreColor(strokes: number, par: number)
+	if strokes == 1 then
+		return Color3.fromRGB(255, 215, 0)
+	elseif strokes < par then
+		return Color3.fromRGB(90, 255, 140)
+	elseif strokes == par then
+		return Color3.fromRGB(120, 200, 255)
+	end
+	return Color3.fromRGB(255, 160, 90)
+end
+
+-------------------------------------------------------------------------------
+-- Runde
+-------------------------------------------------------------------------------
+local Round = {}
+Round.__index = Round
+
+function Round.new(mode: string, players: { Player })
+	local self = setmetatable({
+		mode = mode,
+		players = table.clone(players),
+		scores = {}, -- [userId] = { [hole] = strokes }
+		names = {},
+		teams = {}, -- [userId] = 1 | 2
+		colors = {},
+		balls = {}, -- [Player] = Ball
+		strokes = {}, -- [userId] = Schläge auf der aktuellen Bahn
+		done = {}, -- [userId] = true, wenn fertig auf der aktuellen Bahn
+		holeInOnes = {},
+		holeIndex = 0,
+		hole = nil,
+		deadline = 0,
+		warned = false,
+	}, Round)
+
+	local order = table.clone(players)
+	if mode == "teams" then
+		-- zufällig mischen und abwechselnd verteilen
+		for i = #order, 2, -1 do
+			local j = math.random(1, i)
+			order[i], order[j] = order[j], order[i]
+		end
+	end
+
+	for i, player in order do
+		local uid = player.UserId
+		self.scores[uid] = {}
+		self.names[uid] = player.DisplayName
+		self.holeInOnes[uid] = 0
+		if mode == "teams" then
+			local team = (i % 2 == 1) and 1 or 2
+			self.teams[uid] = team
+			self.colors[uid] = Config.Teams[team].Color
+		else
+			self.colors[uid] = Config.BallColors[(i - 1) % #Config.BallColors + 1]
+		end
+		playerRound[player] = self
+	end
+	rounds[self] = true
+	return self
+end
+
+function Round:broadcast(payload)
+	for _, player in self.players do
+		send(player, payload)
+	end
+end
+
+function Round:toast(player: Player, text: string, color: Color3?, big: boolean?)
+	send(player, { t = "Toast", text = text, color = color, big = big })
+end
+
+function Round:feed(except: Player?, text: string, color: Color3?)
+	for _, player in self.players do
+		if player ~= except then
+			send(player, { t = "Feed", text = text, color = color })
+		end
+	end
+end
+
+function Round:playerInfo()
+	local list = {}
+	for _, player in self.players do
+		local uid = player.UserId
+		table.insert(list, {
+			userId = uid,
+			name = self.names[uid],
+			team = self.teams[uid],
+			color = self.colors[uid],
+		})
+	end
+	return list
+end
+
+function Round:setupCharacter(player: Player, inRound: boolean)
+	local char = player.Character
+	if not char then
+		return
+	end
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if humanoid then
+		humanoid.UseJumpPower = false
+		humanoid.WalkSpeed = inRound and 0 or 16
+		humanoid.JumpHeight = inRound and 0 or 7.2
+	end
+	if root then
+		root.Anchored = inRound
+	end
+end
+
+-- Stellt die Spielfigur neben den Ball
+function Round:placeCharacter(player: Player)
+	local char = player.Character
+	local ball = self.balls[player]
+	local hole = self.hole
+	if not char or not ball or not hole or not ball.part.Parent then
+		return
+	end
+	local pos = ball.part.Position
+	local toCup = flat(hole.cupPos - pos)
+	toCup = toCup.Magnitude > 0.1 and toCup.Unit or Vector3.new(0, 0, -1)
+	local side = Vector3.new(-toCup.Z, 0, toCup.X)
+	local spot = pos - toCup * 2.5
+	for _, offset in { side * 3, -side * 3, -toCup * 3 } do
+		if hole.isSolidAt(pos + offset) then
+			spot = pos + offset
+			break
+		end
+	end
+	local target = Vector3.new(spot.X, hole.floorTop + 3, spot.Z)
+	char:PivotTo(CFrame.lookAt(target, Vector3.new(pos.X, target.Y, pos.Z)))
+end
+
+function Round:onCharacterAdded(player: Player)
+	task.wait(0.1)
+	self:setupCharacter(player, true)
+	self:placeCharacter(player)
+end
+
+function Round:allDone()
+	for _, player in self.players do
+		if not self.done[player.UserId] then
+			return false
+		end
+	end
+	return true
+end
+
+function Round:finishPlayer(player: Player, strokes: number, sunk: boolean)
+	local uid = player.UserId
+	if self.done[uid] then
+		return
+	end
+	strokes = math.min(strokes, Config.MaxStrokes)
+	self.done[uid] = true
+	self.strokes[uid] = strokes
+	send(player, { t = "Strokes", strokes = strokes })
+
+	local par = self.hole.par
+	if sunk then
+		local name = scoreName(strokes, par)
+		local color = scoreColor(strokes, par)
+		self:toast(player, name, color, true)
+		self:feed(player, `{player.DisplayName}: {name} ({strokes})`, color)
+		if strokes == 1 then
+			self.holeInOnes[uid] += 1
+			DataService.add(player, "holeInOnes", 1)
+		end
+	else
+		self:toast(player, `Maximale Schläge erreicht ({Config.MaxStrokes})`, Color3.fromRGB(255, 120, 90), false)
+		self:feed(player, `{player.DisplayName}: {strokes} Schläge`, Color3.fromRGB(200, 200, 200))
+	end
+
+	if not self:allDone() then
+		task.delay(1.8, function()
+			if self.done[uid] and not self:allDone() and self.balls[player] then
+				self:toast(player, "Warte auf die anderen …", Color3.fromRGB(220, 220, 220), false)
+			end
+		end)
+	end
+end
+
+function Round:shoot(player: Player, direction: Vector3, power: number)
+	local uid = player.UserId
+	local ball = self.balls[player]
+	if not ball or self.done[uid] or not ball:isReady() then
+		return
+	end
+	if ball:shoot(direction, power) then
+		self.strokes[uid] += 1
+		send(player, { t = "Strokes", strokes = self.strokes[uid] })
+	end
+end
+
+function Round:spawnBall(player: Player)
+	local uid = player.UserId
+	local hole = self.hole
+	local ball = BallService.create(player, hole, self.colors[uid], {
+		onRest = function(b)
+			if self.done[uid] then
+				return
+			end
+			if self.strokes[uid] >= Config.MaxStrokes then
+				b:freeze()
+				self:finishPlayer(player, Config.MaxStrokes, false)
+			else
+				self:placeCharacter(player)
+			end
+		end,
+		onSunk = function()
+			self:finishPlayer(player, self.strokes[uid], true)
+		end,
+		onHazard = function(b, kind)
+			if self.done[uid] then
+				return
+			end
+			self.strokes[uid] += 1
+			send(player, { t = "Strokes", strokes = self.strokes[uid] })
+			local text = kind == "water" and "Platsch! Wasser: +1 Schlag" or "Abgestürzt! +1 Schlag"
+			self:toast(player, text, Color3.fromRGB(90, 180, 255), false)
+			if self.strokes[uid] >= Config.MaxStrokes then
+				b:freeze()
+				self:finishPlayer(player, Config.MaxStrokes, false)
+			else
+				self:placeCharacter(player)
+			end
+		end,
+	})
+	self.balls[player] = ball
+	self.strokes[uid] = 0
+	self:placeCharacter(player)
+end
+
+function Round:scorecard(final: boolean)
+	local pars, holeNames = {}, {}
+	for i, h in course.holes do
+		pars[i] = h.par
+		holeNames[i] = h.name
+	end
+
+	local rows = {}
+	for _, player in self.players do
+		local uid = player.UserId
+		local strokes = self.scores[uid]
+		local total, parSum = 0, 0
+		for i = 1, #course.holes do
+			if strokes[i] then
+				total += strokes[i]
+				parSum += pars[i]
+			end
+		end
+		table.insert(rows, {
+			userId = uid,
+			name = self.names[uid],
+			team = self.teams[uid],
+			color = self.colors[uid],
+			strokes = table.clone(strokes),
+			total = total,
+			toPar = total - parSum,
+		})
+	end
+	table.sort(rows, function(a, b)
+		return a.total < b.total
+	end)
+
+	local teams = nil
+	if self.mode == "teams" then
+		teams = {}
+		for t = 1, 2 do
+			local best = {}
+			local members = 0
+			for _, row in rows do
+				if row.team == t then
+					members += 1
+					for i, s in row.strokes do
+						best[i] = best[i] and math.min(best[i], s) or s
+					end
+				end
+			end
+			local total = 0
+			for i = 1, #course.holes do
+				total += best[i] or 0
+			end
+			teams[t] = {
+				name = Config.Teams[t].Name,
+				color = Config.Teams[t].Color,
+				strokes = best,
+				total = total,
+				members = members,
+			}
+		end
+	end
+
+	return {
+		t = "Scorecard",
+		final = final,
+		mode = self.mode,
+		holeIndex = self.holeIndex,
+		pars = pars,
+		holeNames = holeNames,
+		rows = rows,
+		teams = teams,
+		duration = Config.ScorecardTime,
+	}
+end
+
+function Round:playHole(index: number, hole)
+	self.holeIndex = index
+	self.hole = hole
+	self.done = {}
+	self.strokes = {}
+	self.warned = false
+	self.deadline = now() + Config.HoleTimeLimit
+
+	for _, player in table.clone(self.players) do
+		self:spawnBall(player)
+	end
+	for _, player in self.players do
+		send(player, {
+			t = "HoleStart",
+			hole = index,
+			holeCount = #course.holes,
+			name = hole.name,
+			par = hole.par,
+			deadline = self.deadline,
+			ballName = self.balls[player].part.Name,
+		})
+	end
+
+	while #self.players > 0 and not self:allDone() do
+		local left = self.deadline - now()
+		if left <= 0 then
+			break
+		end
+		if left <= 10 and not self.warned then
+			self.warned = true
+			for _, player in self.players do
+				if not self.done[player.UserId] then
+					self:toast(player, "Noch 10 Sekunden!", Color3.fromRGB(255, 200, 60), false)
+				end
+			end
+		end
+		task.wait(0.2)
+	end
+
+	-- Wer nicht fertig ist, bekommt die Maximalzahl
+	for _, player in self.players do
+		local uid = player.UserId
+		if not self.done[uid] then
+			self:toast(player, "Zeit abgelaufen!", Color3.fromRGB(255, 120, 90), true)
+			self.done[uid] = true
+			self.strokes[uid] = Config.MaxStrokes
+		end
+		self.scores[uid][index] = self.strokes[uid]
+	end
+
+	task.wait(1.5)
+	for player, ball in self.balls do
+		ball:destroy()
+		self.balls[player] = nil
+	end
+
+	if index < #course.holes and #self.players > 0 then
+		self:broadcast(self:scorecard(false))
+		task.wait(Config.ScorecardTime)
+	end
+end
+
+function Round:finish()
+	local card = self:scorecard(true)
+	local winners = {}
+	local winnerText
+
+	if self.mode == "teams" and card.teams then
+		local a, b = card.teams[1], card.teams[2]
+		if a.members > 0 and b.members > 0 then
+			if a.total == b.total then
+				winnerText = "Unentschieden!"
+			else
+				local win = a.total < b.total and 1 or 2
+				winnerText = `{card.teams[win].name} gewinnt!`
+				for _, row in card.rows do
+					if row.team == win then
+						winners[row.userId] = true
+					end
+				end
+			end
+		else
+			winnerText = "Runde beendet"
+		end
+	elseif #card.rows >= 2 then
+		local best = card.rows[1].total
+		local names = {}
+		for _, row in card.rows do
+			if row.total == best then
+				winners[row.userId] = true
+				table.insert(names, row.name)
+			end
+		end
+		winnerText = table.concat(names, " & ") .. " gewinnt!"
+	else
+		local row = card.rows[1]
+		if row then
+			local sign = row.toPar > 0 and "+" or ""
+			winnerText = `Geschafft! {row.total} Schläge ({sign}{row.toPar})`
+		end
+	end
+
+	for _, player in self.players do
+		local uid = player.UserId
+		local underPar = 0
+		for i, s in self.scores[uid] do
+			underPar += math.max(0, card.pars[i] - s)
+		end
+		local coins = Config.Coins.Participation
+			+ underPar * Config.Coins.PerUnderPar
+			+ self.holeInOnes[uid] * Config.Coins.HoleInOne
+			+ (winners[uid] and Config.Coins.Win or 0)
+		DataService.add(player, "coins", coins)
+		DataService.add(player, "roundsPlayed", 1)
+		if winners[uid] then
+			DataService.add(player, "wins", 1)
+		end
+		send(player, {
+			t = "RoundEnd",
+			card = card,
+			winnerText = winnerText or "",
+			isWinner = winners[uid] == true,
+			coins = coins,
+			duration = Config.ResultsTime,
+		})
+	end
+	task.wait(Config.ResultsTime)
+end
+
+function Round:returnToLobby(player: Player)
+	playerRound[player] = nil
+	self:setupCharacter(player, false)
+	local char = player.Character
+	if char then
+		local offset = Vector3.new(math.random(-3, 3), 0, math.random(-3, 3))
+		char:PivotTo(lobby.spawnCFrame + offset)
+	end
+	send(player, { t = "Lobby" })
+end
+
+function Round:removePlayer(player: Player)
+	local index = table.find(self.players, player)
+	if index then
+		table.remove(self.players, index)
+	end
+	local ball = self.balls[player]
+	if ball then
+		ball:destroy()
+		self.balls[player] = nil
+	end
+	playerRound[player] = nil
+	self:feed(nil, `{player.DisplayName} hat die Runde verlassen`, Color3.fromRGB(200, 200, 200))
+end
+
+function Round:run()
+	self:broadcast({
+		t = "RoundStart",
+		mode = self.mode,
+		modeName = MODE_NAMES[self.mode],
+		course = course.name,
+		holeCount = #course.holes,
+		players = self:playerInfo(),
+	})
+	for _, player in self.players do
+		self:setupCharacter(player, true)
+	end
+	task.wait(1)
+	for i, hole in course.holes do
+		if #self.players == 0 then
+			break
+		end
+		self:playHole(i, hole)
+	end
+	if #self.players > 0 then
+		self:finish()
+	end
+end
+
+function Round:cleanup()
+	for player, ball in self.balls do
+		ball:destroy()
+		self.balls[player] = nil
+	end
+	for _, player in table.clone(self.players) do
+		self:returnToLobby(player)
+	end
+	rounds[self] = nil
+end
+
+-------------------------------------------------------------------------------
+-- Öffentliche Funktionen
+-------------------------------------------------------------------------------
+function RoundService.startRound(mode: string, players: { Player })
+	local round = Round.new(mode, players)
+	task.spawn(function()
+		local ok, err = pcall(round.run, round)
+		if not ok then
+			warn("Fehler in der Runde:", err)
+		end
+		round:cleanup()
+	end)
+	return round
+end
+
+function RoundService.isInRound(player: Player)
+	return playerRound[player] ~= nil
+end
+
+function RoundService.onCharacterAdded(player: Player)
+	local round = playerRound[player]
+	if round then
+		round:onCharacterAdded(player)
+	end
+end
+
+function RoundService.onPlayerRemoving(player: Player)
+	local round = playerRound[player]
+	if round then
+		round:removePlayer(player)
+	end
+end
+
+function RoundService.onShoot(player: Player, direction, power)
+	if typeof(direction) ~= "Vector3" or type(power) ~= "number" or power ~= power then
+		return
+	end
+	local round = playerRound[player]
+	if round then
+		round:shoot(player, direction, power)
+	end
+end
+
+local function playersOnPad(pad: BasePart)
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		if not playerRound[player] and player.Character then
+			local root = player.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				local rel = pad.CFrame:PointToObjectSpace(root.Position)
+				if math.abs(rel.X) <= pad.Size.X / 2 + 0.5 and math.abs(rel.Z) <= pad.Size.Z / 2 + 0.5 and rel.Y > -1 and rel.Y < 10 then
+					table.insert(list, player)
+				end
+			end
+		end
+	end
+	return list
+end
+
+local function runQueues()
+	local queue = { ffa = { endsAt = nil }, teams = { endsAt = nil } }
+	local minPlayers = { ffa = 1, teams = 2 }
+	while true do
+		local solo = lobby.pads.solo
+		for _, player in playersOnPad(solo.part) do
+			RoundService.startRound("solo", { player })
+		end
+		solo.status.Text = "Sofort starten!"
+
+		for key, state in queue do
+			local pad = lobby.pads[key]
+			local list = playersOnPad(pad.part)
+			local min = minPlayers[key]
+			if #list >= min then
+				state.endsAt = state.endsAt or (now() + Config.QueueCountdown)
+				local remaining = math.max(0, math.ceil(state.endsAt - now()))
+				pad.status.Text = `Start in {remaining}s · {#list} Spieler`
+				if now() >= state.endsAt then
+					local chosen = {}
+					for i = 1, math.min(#list, Config.MaxPlayersPerRound) do
+						chosen[i] = list[i]
+					end
+					RoundService.startRound(key, chosen)
+					state.endsAt = nil
+				end
+			else
+				state.endsAt = nil
+				pad.status.Text = #list == 0 and "Stell dich hierher!" or `Warte auf Spieler ({#list}/{min})`
+			end
+		end
+		task.wait(0.25)
+	end
+end
+
+function RoundService.init(theCourse, theLobby, theGameEvent: RemoteEvent)
+	course = theCourse
+	lobby = theLobby
+	gameEvent = theGameEvent
+	task.spawn(runQueues)
+end
+
+return RoundService
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="14">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="15">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="16">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="17">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[-- Die komplette Bildschirm-Oberfläche: Bahn-Anzeige, Kraftbalken, Meldungen,
+-- Scorecard und Ergebnis.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local SocialService = game:GetService("SocialService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+local Hud = {}
+
+local FONT = Enum.Font.FredokaOne
+local DARK = Color3.fromRGB(20, 28, 42)
+local WHITE = Color3.new(1, 1, 1)
+local GOLD = Color3.fromRGB(255, 215, 60)
+
+local function new(className: string, props, children)
+	local inst = Instance.new(className)
+	for k, v in props or {} do
+		if k ~= "Parent" then
+			(inst :: any)[k] = v
+		end
+	end
+	for _, child in children or {} do
+		child.Parent = inst
+	end
+	if props and props.Parent then
+		inst.Parent = props.Parent
+	end
+	return inst
+end
+
+local function corner(radius)
+	return new("UICorner", { CornerRadius = UDim.new(0, radius or 12) })
+end
+
+local function stroke(color, thickness)
+	return new("UIStroke", { Color = color or WHITE, Thickness = thickness or 2, Transparency = 0.2 })
+end
+
+local function text(props)
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Font = props.Font or FONT
+	props.TextColor3 = props.TextColor3 or WHITE
+	if props.TextScaled == nil then
+		props.TextScaled = true
+	end
+	return new("TextLabel", props)
+end
+
+local gui, topBar, holeLabel, parLabel, strokesLabel, timerLabel
+local powerFrame, powerFill, powerText, hintLabel, toastLabel, feedFrame
+local lobbyFrame, scorecardFrame, resultsFrame, inviteButton
+local deadline = nil
+local isTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+
+local function scaleFor(frame: GuiObject, designHeight: number)
+	local scale = new("UIScale", { Parent = frame })
+	local function update()
+		local camera = workspace.CurrentCamera
+		local h = camera and camera.ViewportSize.Y or designHeight
+		scale.Scale = math.clamp(h / designHeight, 0.55, 1)
+	end
+	update()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
+	end
+end
+
+function Hud.init()
+	gui = new("ScreenGui", {
+		Name = "PuttPartyHud",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = player:WaitForChild("PlayerGui"),
+	})
+
+	-- Obere Leiste während der Runde
+	topBar = new("Frame", {
+		Name = "TopBar",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		Size = UDim2.fromOffset(560, 52),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.15,
+		Visible = false,
+		Parent = gui,
+	}, { corner(14), stroke(Color3.fromRGB(90, 200, 120), 2) })
+	scaleFor(topBar, 700)
+	holeLabel = text({ Position = UDim2.fromScale(0.02, 0.12), Size = UDim2.fromScale(0.42, 0.76), Text = "Bahn 1/9", TextXAlignment = Enum.TextXAlignment.Left, Parent = topBar })
+	parLabel = text({ Position = UDim2.fromScale(0.45, 0.12), Size = UDim2.fromScale(0.15, 0.76), Text = "Par 2", TextColor3 = Color3.fromRGB(150, 220, 255), Parent = topBar })
+	strokesLabel = text({ Position = UDim2.fromScale(0.61, 0.12), Size = UDim2.fromScale(0.22, 0.76), Text = "Schläge 0", TextColor3 = GOLD, Parent = topBar })
+	timerLabel = text({ Position = UDim2.fromScale(0.84, 0.12), Size = UDim2.fromScale(0.14, 0.76), Text = "1:30", Parent = topBar })
+
+	-- Kraftbalken
+	powerFrame = new("Frame", {
+		Name = "Power",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -70),
+		Size = UDim2.fromOffset(320, 26),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.2,
+		Visible = false,
+		Parent = gui,
+	}, { corner(13), stroke(WHITE, 2) })
+	powerFill = new("Frame", {
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Color3.fromRGB(90, 230, 110),
+		Parent = powerFrame,
+	}, { corner(13) })
+	powerText = text({ Size = UDim2.fromScale(1, 1), Text = "Kraft 0%", ZIndex = 2, Parent = powerFrame })
+
+	hintLabel = text({
+		Name = "Hint",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -24),
+		Size = UDim2.fromOffset(560, 30),
+		Text = "",
+		TextStrokeTransparency = 0.4,
+		Visible = false,
+		Parent = gui,
+	})
+
+	-- Große Meldung in der Mitte
+	toastLabel = text({
+		Name = "Toast",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.3),
+		Size = UDim2.fromOffset(600, 70),
+		Text = "",
+		TextStrokeTransparency = 0,
+		TextTransparency = 1,
+		TextStrokeColor3 = Color3.fromRGB(30, 30, 30),
+		Parent = gui,
+	})
+
+	-- Nachrichten rechts
+	feedFrame = new("Frame", {
+		Name = "Feed",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 70),
+		Size = UDim2.fromOffset(300, 200),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	}, {
+		new("UIListLayout", {
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Top,
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			Padding = UDim.new(0, 4),
+		}),
+	})
+
+	-- Lobby-Hinweis
+	lobbyFrame = new("Frame", {
+		Name = "Lobby",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		Size = UDim2.fromOffset(520, 64),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.2,
+		Parent = gui,
+	}, { corner(14), stroke(GOLD, 2) })
+	scaleFor(lobbyFrame, 700)
+	text({ Position = UDim2.fromScale(0.03, 0.06), Size = UDim2.fromScale(0.94, 0.5), Text = "⛳ PUTT PARTY", TextColor3 = GOLD, Parent = lobbyFrame })
+	text({ Position = UDim2.fromScale(0.03, 0.56), Size = UDim2.fromScale(0.94, 0.36), Text = "Stell dich auf ein leuchtendes Feld, um zu spielen!", TextColor3 = Color3.fromRGB(230, 230, 230), Parent = lobbyFrame })
+
+	inviteButton = new("TextButton", {
+		Name = "Einladen",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.fromOffset(190, 44),
+		BackgroundColor3 = Color3.fromRGB(70, 160, 255),
+		Text = "👋 Freunde einladen",
+		TextColor3 = WHITE,
+		TextScaled = true,
+		Font = FONT,
+		Parent = gui,
+	}, { corner(12), new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }) })
+	inviteButton.Activated:Connect(function()
+		local ok, canInvite = pcall(SocialService.CanSendGameInviteAsync, SocialService, player)
+		if ok and canInvite then
+			pcall(SocialService.PromptGameInvite, SocialService, player)
+		else
+			Hud.toast("Einladen geht erst im veröffentlichten Spiel", Color3.fromRGB(220, 220, 220), false)
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function()
+		if deadline and topBar.Visible then
+			local left = math.max(0, deadline - workspace:GetServerTimeNow())
+			timerLabel.Text = string.format("%d:%02d", left // 60, math.floor(left % 60))
+			timerLabel.TextColor3 = left <= 10 and Color3.fromRGB(255, 90, 90) or WHITE
+		end
+	end)
+end
+
+function Hud.setMode(mode: string)
+	local inRound = mode == "round"
+	topBar.Visible = inRound
+	lobbyFrame.Visible = not inRound
+	inviteButton.Visible = not inRound
+	if not inRound then
+		Hud.setPower(nil)
+		Hud.setHint(nil)
+		deadline = nil
+	end
+end
+
+function Hud.setHole(info)
+	holeLabel.Text = `Bahn {info.hole}/{info.holeCount} · {info.name}`
+	parLabel.Text = `Par {info.par}`
+	deadline = info.deadline
+	Hud.setStrokes(0)
+end
+
+function Hud.setStrokes(n: number)
+	strokesLabel.Text = `Schläge {n}`
+end
+
+function Hud.setPower(power: number?)
+	if not power then
+		powerFrame.Visible = false
+		return
+	end
+	powerFrame.Visible = true
+	powerFill.Size = UDim2.fromScale(math.clamp(power, 0, 1), 1)
+	powerFill.BackgroundColor3 = Color3.fromRGB(90, 230, 110):Lerp(Color3.fromRGB(255, 70, 60), power)
+	powerText.Text = `Kraft {math.floor(power * 100 + 0.5)}%`
+end
+
+function Hud.setHint(message: string?)
+	hintLabel.Visible = message ~= nil
+	hintLabel.Text = message or ""
+end
+
+function Hud.aimHint()
+	if isTouch then
+		return "Tippe auf deinen Ball und ziehe zurück · Loslassen = Schlag"
+	end
+	return "Klicken & zurückziehen zum Zielen · Loslassen = Schlag · Rechte Maustaste = Kamera"
+end
+
+local toastToken = 0
+function Hud.toast(message: string, color: Color3?, big: boolean?)
+	toastToken += 1
+	local token = toastToken
+	toastLabel.Text = message
+	toastLabel.TextColor3 = color or WHITE
+	toastLabel.Size = big and UDim2.fromOffset(700, 96) or UDim2.fromOffset(600, 48)
+	toastLabel.TextTransparency = 0
+	toastLabel.TextStrokeTransparency = 0
+	if big then
+		local scale = toastLabel:FindFirstChildOfClass("UIScale") or new("UIScale", { Parent = toastLabel })
+		scale.Scale = 0.4
+		TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	task.delay(big and 2.2 or 1.8, function()
+		if token == toastToken then
+			TweenService:Create(toastLabel, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+
+local feedOrder = 0
+function Hud.feed(message: string, color: Color3?)
+	feedOrder += 1
+	local label = text({
+		Size = UDim2.fromOffset(300, 26),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.3,
+		Text = "  " .. message .. "  ",
+		TextColor3 = color or WHITE,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		LayoutOrder = -feedOrder,
+		Parent = feedFrame,
+	})
+	corner(8).Parent = label
+	local children = {}
+	for _, c in feedFrame:GetChildren() do
+		if c:IsA("TextLabel") then
+			table.insert(children, c)
+		end
+	end
+	if #children > 6 then
+		-- die älteste Meldung (größte LayoutOrder) entfernen
+		table.sort(children, function(a, b)
+			return a.LayoutOrder > b.LayoutOrder
+		end)
+		children[1]:Destroy()
+	end
+	task.delay(6, function()
+		if label.Parent then
+			TweenService:Create(label, TweenInfo.new(0.6), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
+			task.wait(0.6)
+			label:Destroy()
+		end
+	end)
+end
+
+local function cellColor(strokes, par)
+	if not strokes then
+		return Color3.fromRGB(150, 150, 150)
+	elseif strokes == 1 then
+		return GOLD
+	elseif strokes < par then
+		return Color3.fromRGB(90, 255, 140)
+	elseif strokes == par then
+		return WHITE
+	end
+	return Color3.fromRGB(255, 160, 90)
+end
+
+local function buildCard(parent: Frame, data, rowStartY: number)
+	local holeCount = #data.pars
+	local nameW, cellW, totalW, rowH = 170, 36, 70, 26
+	local width = nameW + holeCount * cellW + totalW
+
+	local list = new("Frame", {
+		Position = UDim2.new(0.5, -width / 2, 0, rowStartY),
+		Size = UDim2.fromOffset(width, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = parent,
+	}, { new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }) })
+
+	local order = 0
+	local function row(name: string, cells, total: string, nameColor: Color3?, bg: Color3?, cellColors)
+		order += 1
+		local r = new("Frame", {
+			Size = UDim2.fromOffset(width, rowH),
+			BackgroundColor3 = bg or Color3.fromRGB(40, 52, 72),
+			BackgroundTransparency = bg and 0.1 or 0.35,
+			LayoutOrder = order,
+			Parent = list,
+		}, { corner(6) })
+		text({ Position = UDim2.fromOffset(8, 3), Size = UDim2.fromOffset(nameW - 12, rowH - 6), Text = name, TextColor3 = nameColor or WHITE, TextXAlignment = Enum.TextXAlignment.Left, Parent = r })
+		for i = 1, holeCount do
+			text({
+				Position = UDim2.fromOffset(nameW + (i - 1) * cellW, 3),
+				Size = UDim2.fromOffset(cellW, rowH - 6),
+				Text = cells[i] ~= nil and tostring(cells[i]) or "–",
+				TextColor3 = cellColors and cellColors[i] or WHITE,
+				Parent = r,
+			})
+		end
+		text({ Position = UDim2.fromOffset(nameW + holeCount * cellW, 3), Size = UDim2.fromOffset(totalW, rowH - 6), Text = total, TextColor3 = GOLD, Parent = r })
+	end
+
+	local holeNumbers = {}
+	for i = 1, holeCount do
+		holeNumbers[i] = i
+	end
+	local parSum = 0
+	for _, p in data.pars do
+		parSum += p
+	end
+	row("Bahn", holeNumbers, "Ges.", GOLD, Color3.fromRGB(30, 90, 60))
+	row("Par", data.pars, tostring(parSum), Color3.fromRGB(150, 220, 255))
+
+	for _, entry in data.rows do
+		local colors = {}
+		for i = 1, holeCount do
+			colors[i] = cellColor(entry.strokes[i], data.pars[i])
+		end
+		local sign = entry.toPar > 0 and "+" or ""
+		local isMe = entry.userId == player.UserId
+		row(
+			(isMe and "▶ " or "") .. entry.name,
+			entry.strokes,
+			`{entry.total} ({sign}{entry.toPar})`,
+			entry.color,
+			isMe and Color3.fromRGB(60, 80, 120) or nil,
+			colors
+		)
+	end
+
+	if data.teams then
+		for _, team in data.teams do
+			if team.members > 0 then
+				row(team.name, team.strokes, tostring(team.total), team.color, Color3.fromRGB(70, 50, 30))
+			end
+		end
+	end
+
+	return width
+end
+
+function Hud.hideScorecard()
+	if scorecardFrame then
+		scorecardFrame:Destroy()
+		scorecardFrame = nil
+	end
+end
+
+function Hud.showScorecard(data)
+	Hud.hideScorecard()
+	local rowsCount = 2 + #data.rows + (data.teams and 2 or 0)
+	scorecardFrame = new("Frame", {
+		Name = "Scorecard",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(#data.pars * 36 + 280, 90 + rowsCount * 28),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.08,
+		Parent = gui,
+	}, { corner(16), stroke(GOLD, 3) })
+	scaleFor(scorecardFrame, 620)
+	text({ Position = UDim2.new(0, 0, 0, 10), Size = UDim2.new(1, 0, 0, 34), Text = `Scorecard · nach Bahn {data.holeIndex}`, TextColor3 = GOLD, Parent = scorecardFrame })
+	buildCard(scorecardFrame, data, 54)
+	local frame = scorecardFrame
+	task.delay(data.duration or 6, function()
+		if scorecardFrame == frame then
+			Hud.hideScorecard()
+		end
+	end)
+end
+
+function Hud.hideResults()
+	if resultsFrame then
+		resultsFrame:Destroy()
+		resultsFrame = nil
+	end
+end
+
+function Hud.showResults(data)
+	Hud.hideScorecard()
+	Hud.hideResults()
+	local card = data.card
+	local rowsCount = 2 + #card.rows + (card.teams and 2 or 0)
+	resultsFrame = new("Frame", {
+		Name = "Ergebnis",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(#card.pars * 36 + 280, 190 + rowsCount * 28),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.05,
+		Parent = gui,
+	}, { corner(18), stroke(data.isWinner and GOLD or WHITE, 3) })
+	scaleFor(resultsFrame, 680)
+	text({
+		Position = UDim2.new(0, 0, 0, 12),
+		Size = UDim2.new(1, 0, 0, 50),
+		Text = (data.isWinner and "🏆 " or "⛳ ") .. data.winnerText,
+		TextColor3 = data.isWinner and GOLD or WHITE,
+		Parent = resultsFrame,
+	})
+	text({
+		Position = UDim2.new(0, 0, 0, 64),
+		Size = UDim2.new(1, 0, 0, 30),
+		Text = `+{data.coins} Münzen 🪙`,
+		TextColor3 = GOLD,
+		Parent = resultsFrame,
+	})
+	buildCard(resultsFrame, card, 104)
+	local countdown = text({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		Size = UDim2.new(0.8, 0, 0, 26),
+		Text = "",
+		TextColor3 = Color3.fromRGB(200, 200, 200),
+		Parent = resultsFrame,
+	})
+	local frame = resultsFrame
+	task.spawn(function()
+		local left = data.duration or 10
+		while left > 0 and resultsFrame == frame do
+			countdown.Text = `Zurück zur Lobby in {left} s`
+			task.wait(1)
+			left -= 1
+		end
+	end)
+	if data.isWinner then
+		Hud.confetti()
+	end
+end
+
+function Hud.confetti()
+	local colors = { GOLD, Color3.fromRGB(255, 90, 90), Color3.fromRGB(80, 170, 255), Color3.fromRGB(90, 230, 110), Color3.fromRGB(255, 120, 220) }
+	for i = 1, 60 do
+		local piece = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(math.random(), -0.05),
+			Size = UDim2.fromOffset(math.random(8, 14), math.random(12, 20)),
+			Rotation = math.random(0, 360),
+			BackgroundColor3 = colors[(i % #colors) + 1],
+			BorderSizePixel = 0,
+			ZIndex = 10,
+			Parent = gui,
+		})
+		local duration = math.random(20, 40) / 10
+		TweenService:Create(piece, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = UDim2.fromScale(piece.Position.X.Scale + (math.random() - 0.5) * 0.3, 1.1),
+			Rotation = piece.Rotation + math.random(-360, 360),
+		}):Play()
+		task.delay(duration, function()
+			piece:Destroy()
+		end)
+	end
+end
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="18">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[-- Startpunkt beim Spieler: Oberfläche und Steuerung, Nachrichten vom Server.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Hud = require(script.Parent.Hud)
+local ShotController = require(script.Parent.ShotController)
+
+local gameEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("GameEvent")
+local ballFolder = workspace:WaitForChild("Balls")
+
+Hud.init()
+Hud.setMode("lobby")
+
+local handlers = {}
+
+function handlers.RoundStart(data)
+	Hud.hideResults()
+	Hud.setMode("round")
+	Hud.toast(`{data.modeName} · {data.course}`, Color3.fromRGB(255, 215, 60), true)
+end
+
+function handlers.HoleStart(data)
+	Hud.hideScorecard()
+	Hud.setMode("round")
+	Hud.setHole(data)
+	Hud.toast(`Bahn {data.hole} · {data.name} · Par {data.par}`, Color3.new(1, 1, 1), true)
+	local ball = ballFolder:WaitForChild(data.ballName, 5)
+	ShotController.setBall(ball)
+end
+
+function handlers.Strokes(data)
+	Hud.setStrokes(data.strokes)
+end
+
+function handlers.Toast(data)
+	Hud.toast(data.text, data.color, data.big)
+end
+
+function handlers.Feed(data)
+	Hud.feed(data.text, data.color)
+end
+
+function handlers.Scorecard(data)
+	Hud.showScorecard(data)
+end
+
+function handlers.RoundEnd(data)
+	ShotController.setBall(nil)
+	Hud.setHint(nil)
+	Hud.showResults(data)
+end
+
+function handlers.Lobby()
+	Hud.hideResults()
+	Hud.hideScorecard()
+	Hud.setMode("lobby")
+	ShotController.reset()
+end
+
+gameEvent.OnClientEvent:Connect(function(data)
+	local handler = type(data) == "table" and handlers[data.t]
+	if handler then
+		handler(data)
+	end
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="19">
+          <Properties>
+            <string name="Name">ShotController</string>
+            <string name="Source"><![CDATA[-- Zielen und Schlagen: klicken (oder auf den Ball tippen), zurückziehen, loslassen.
+-- Funktioniert mit Maus, Touch (Handy/Tablet) und Controller.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Hud = require(script.Parent.Hud)
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local shootRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Shoot")
+
+local ShotController = {}
+
+local DOTS = 9
+local TOUCH_RADIUS = 150
+
+local ball: BasePart? = nil
+local ready = false
+local dragging = false
+local dragInput: InputObject? = nil
+local dragStart = Vector2.zero
+local aimDir = Vector3.zero
+local aimPower = 0
+local gamepadPower = 0
+local readyConn: RBXScriptConnection? = nil
+
+local dotsFolder = Instance.new("Folder")
+dotsFolder.Name = "AimDots"
+dotsFolder.Parent = camera
+local dots = {}
+for i = 1, DOTS do
+	local dot = Instance.new("Part")
+	dot.Shape = Enum.PartType.Ball
+	dot.Size = Vector3.new(0.35, 0.35, 0.35)
+	dot.Anchored = true
+	dot.CanCollide = false
+	dot.CanQuery = false
+	dot.CanTouch = false
+	dot.CastShadow = false
+	dot.Material = Enum.Material.Neon
+	dot.Transparency = 1
+	dot.Parent = dotsFolder
+	dots[i] = dot
+end
+
+local function hideDots()
+	for _, dot in dots do
+		dot.Transparency = 1
+	end
+end
+
+local function flatCameraAxes()
+	local look = camera.CFrame.LookVector
+	local forward = Vector3.new(look.X, 0, look.Z)
+	if forward.Magnitude < 1e-3 then
+		forward = Vector3.new(0, 0, -1)
+	end
+	forward = forward.Unit
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	return forward, right
+end
+
+local function screenPos(input: InputObject?)
+	if input and input.UserInputType == Enum.UserInputType.Touch then
+		local inset = GuiService:GetGuiInset()
+		return Vector2.new(input.Position.X, input.Position.Y) + inset
+	end
+	return UserInputService:GetMouseLocation()
+end
+
+local function maxDrag()
+	return math.max(160, camera.ViewportSize.Y * 0.32)
+end
+
+local function updateAim(dir: Vector3, power: number)
+	aimDir = dir
+	aimPower = power
+	Hud.setPower(power)
+	if not ball or dir.Magnitude < 1e-3 or power <= 0.01 then
+		hideDots()
+		return
+	end
+	local color = Color3.fromRGB(90, 230, 110):Lerp(Color3.fromRGB(255, 70, 60), power)
+	local spacing = 0.7 + power * 2.3
+	local origin = ball.Position
+	for i, dot in dots do
+		dot.Position = origin + dir * (spacing * i)
+		dot.Color = color
+		dot.Transparency = 0.1 + (i / DOTS) * 0.6
+	end
+end
+
+local function setCamera(scriptable: boolean)
+	if scriptable then
+		camera.CameraType = Enum.CameraType.Scriptable
+	else
+		camera.CameraType = Enum.CameraType.Custom
+		if ball then
+			camera.CameraSubject = ball
+		end
+	end
+end
+
+local function cancelAim()
+	dragging = false
+	dragInput = nil
+	hideDots()
+	Hud.setPower(nil)
+	setCamera(false)
+end
+
+local function fire()
+	if aimPower > 0.04 and aimDir.Magnitude > 1e-3 and ready then
+		ready = false
+		shootRemote:FireServer(aimDir, aimPower)
+		Hud.setHint(nil)
+	end
+	cancelAim()
+end
+
+local function beginDrag(input: InputObject)
+	dragging = true
+	dragInput = input
+	dragStart = screenPos(input)
+	setCamera(true)
+	updateAim(Vector3.zero, 0)
+end
+
+local function nearBall(position: Vector2)
+	if not ball then
+		return false
+	end
+	local p, onScreen = camera:WorldToViewportPoint(ball.Position)
+	if not onScreen then
+		return false
+	end
+	return (Vector2.new(p.X, p.Y) - position).Magnitude <= TOUCH_RADIUS
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed or not ready or dragging then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		beginDrag(input)
+	elseif input.UserInputType == Enum.UserInputType.Touch then
+		if nearBall(screenPos(input)) then
+			beginDrag(input)
+		end
+	elseif input.KeyCode == Enum.KeyCode.ButtonR2 or input.KeyCode == Enum.KeyCode.ButtonA then
+		-- Controller: Kraft aufladen, Richtung = Blickrichtung der Kamera
+		dragging = true
+		dragInput = input
+		gamepadPower = 0
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	local d = dragInput
+	if not dragging or not d then
+		return
+	end
+	local same = input == d
+		or (input.UserInputType == Enum.UserInputType.MouseButton1 and d.UserInputType == Enum.UserInputType.MouseButton1)
+		or (d.KeyCode ~= Enum.KeyCode.Unknown and input.KeyCode == d.KeyCode)
+	if same then
+		fire()
+	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	if not dragging or not ball then
+		return
+	end
+	if not ready then
+		cancelAim()
+		return
+	end
+	if dragInput and dragInput.UserInputType == Enum.UserInputType.Gamepad1 then
+		gamepadPower = math.min(1, gamepadPower + dt * 0.8)
+		local forward = flatCameraAxes()
+		updateAim(forward, gamepadPower)
+		return
+	end
+	local current = screenPos(dragInput)
+	local delta = current - dragStart
+	local forward, right = flatCameraAxes()
+	-- Zurückziehen = nach vorne schießen (wie eine Schleuder)
+	local world = forward * delta.Y - right * delta.X
+	if world.Magnitude < 1e-3 then
+		updateAim(Vector3.zero, 0)
+		return
+	end
+	local power = math.clamp(delta.Magnitude / maxDrag(), 0, 1)
+	updateAim(world.Unit, power)
+end)
+
+function ShotController.setBall(newBall: BasePart?)
+	if readyConn then
+		readyConn:Disconnect()
+		readyConn = nil
+	end
+	cancelAim()
+	ball = newBall
+	if newBall then
+		player.CameraMinZoomDistance = 6
+		player.CameraMaxZoomDistance = 70
+		camera.CameraType = Enum.CameraType.Custom
+		camera.CameraSubject = newBall
+		local function onReady()
+			ready = newBall:GetAttribute("Ready") == true
+			if ready then
+				Hud.setHint(Hud.aimHint())
+			else
+				Hud.setHint(nil)
+			end
+		end
+		readyConn = newBall:GetAttributeChangedSignal("Ready"):Connect(onReady)
+		onReady()
+		newBall.Destroying:Connect(function()
+			if ball == newBall then
+				ShotController.setBall(nil)
+			end
+		end)
+	else
+		ready = false
+		Hud.setHint(nil)
+		local char = player.Character
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+	end
+end
+
+function ShotController.reset()
+	ShotController.setBall(nil)
+	player.CameraMinZoomDistance = 0.5
+	player.CameraMaxZoomDistance = 128
+	camera.CameraType = Enum.CameraType.Custom
+	local char = player.Character
+	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		camera.CameraSubject = humanoid
+	end
+end
+
+return ShotController
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
