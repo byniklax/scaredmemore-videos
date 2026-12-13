@@ -1,15 +1,17 @@
--- Welt 1: Tropeninsel. 9 Bahnen als ASCII-Karten.
--- Die Zeichen sind oben in TileMap.luau erklärt. Die erste Zeile liegt am weitesten
--- vom Betrachter entfernt; meistens steht der Abschlag (T) unten.
---
--- Hindernisse (obstacles), Kachel-Koordinaten als {Spalte, Zeile}:
---   spinner: drehender Balken.   { kind = "spinner", tile = {c, r}, length = Kacheln, speed = rad/s }
---   slider:  hin- und herfahrender Block.
---            { kind = "slider", from = {c, r}, to = {c, r}, size = {Breite, Tiefe}, period = Sekunden }
-
+-- Kurs 1: Tropeninsel – der klassische Einstieg.
+-- Zeichen siehe TileMap.luau. Hindernisse (Kachel-Koordinaten {Spalte, Zeile}):
+--   spinner  { tile, length (Kacheln), speed (rad/s) }
+--   slider   { from, to, size = {Breite, Tiefe}, period }
+--   gate     { tile, size = {Breite, Tiefe}, period, phase (0–1) }
+--   pendulum { tile, axis = "z" (schwingt quer) | "x", span (Kacheln), period, phase }
 return {
+	id = "classic",
+	order = 1,
 	name = "Tropeninsel",
-	theme = "tropical",
+	theme = "classic",
+	difficulty = 1,
+	unlockLevel = 1,
+	tagline = "Palmen, Windmühlen und Sonne – der perfekte Start!",
 	holes = {
 		{
 			name = "Aufwärmen",
@@ -105,16 +107,17 @@ return {
 			},
 		},
 		{
+			-- Neu gebaut: Turbo-Felder zeigen nicht mehr direkt in eine nahe Bande
 			name = "Turbo-Kehre",
 			par = 3,
 			map = {
-				"..<<<..",
+				".......",
 				".......",
 				"..###..",
-				"..###..",
+				"O.###^^",
 				"..###^^",
 				"..###..",
-				"O.###.T",
+				"..###.T",
 				"..###..",
 			},
 		},

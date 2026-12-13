@@ -1,21 +1,22 @@
--- Zielen und Schlagen: klicken (oder auf den Ball tippen), zurückziehen, loslassen.
--- Funktioniert mit Maus, Touch (Handy/Tablet) und Controller.
-local GuiService = game:GetService("GuiService")
+-- Zielen und Schlagen: irgendwo drücken, zurückziehen (wie eine Schleuder), loslassen.
+-- Die Ziellinie zeigt die Richtung inklusive erster Bande. Maus, Touch und Controller.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
-local Hud = require(script.Parent.Hud)
+local CameraController = require(script.Parent.CameraController)
 
-local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local shootRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Shoot")
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local shootRemote = remotes:WaitForChild("Shoot")
+local aimRemote = remotes:WaitForChild("Aim")
 
 local ShotController = {}
 
-local DOTS = 9
-local TOUCH_RADIUS = 150
+local DOTS = 14
+local DEAD_ZONE = 14 -- Pixel
 
 local ball: BasePart? = nil
 local ready = false
@@ -25,16 +26,39 @@ local dragStart = Vector2.zero
 local aimDir = Vector3.zero
 local aimPower = 0
 local gamepadPower = 0
+local gamepadDir: Vector3? = nil
 local readyConn: RBXScriptConnection? = nil
+local lastAimSent = 0
+local lastAimDir = Vector3.zero
+local activeTouches = {}
+local listeners = { power = {}, ready = {}, shot = {} }
 
-local dotsFolder = Instance.new("Folder")
-dotsFolder.Name = "AimDots"
-dotsFolder.Parent = camera
+local function emit(kind, ...)
+	for _, fn in listeners[kind] do
+		task.spawn(fn, ...)
+	end
+end
+
+function ShotController.onPower(fn)
+	table.insert(listeners.power, fn)
+end
+function ShotController.onReady(fn)
+	table.insert(listeners.ready, fn)
+end
+function ShotController.onShot(fn)
+	table.insert(listeners.shot, fn)
+end
+
+-- Ziellinie aus kleinen Kugeln und ein Ring um den eigenen Ball
+local folder = Instance.new("Folder")
+folder.Name = "Zielhilfe"
+folder.Parent = camera
 local dots = {}
 for i = 1, DOTS do
 	local dot = Instance.new("Part")
+	dot.Name = "Punkt"
 	dot.Shape = Enum.PartType.Ball
-	dot.Size = Vector3.new(0.35, 0.35, 0.35)
+	dot.Size = Vector3.new(0.42, 0.42, 0.42)
 	dot.Anchored = true
 	dot.CanCollide = false
 	dot.CanQuery = false
@@ -42,9 +66,26 @@ for i = 1, DOTS do
 	dot.CastShadow = false
 	dot.Material = Enum.Material.Neon
 	dot.Transparency = 1
-	dot.Parent = dotsFolder
+	dot.Parent = folder
 	dots[i] = dot
 end
+local ring = Instance.new("Part")
+ring.Name = "Ring"
+ring.Shape = Enum.PartType.Cylinder
+ring.Size = Vector3.new(0.06, 3, 3)
+ring.Anchored = true
+ring.CanCollide = false
+ring.CanQuery = false
+ring.CanTouch = false
+ring.CastShadow = false
+ring.Material = Enum.Material.Neon
+ring.Color = Color3.fromRGB(255, 255, 255)
+ring.Transparency = 1
+ring.Parent = folder
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.IgnoreWater = true
 
 local function hideDots()
 	for _, dot in dots do
@@ -52,71 +93,120 @@ local function hideDots()
 	end
 end
 
-local function flatCameraAxes()
-	local look = camera.CFrame.LookVector
-	local forward = Vector3.new(look.X, 0, look.Z)
-	if forward.Magnitude < 1e-3 then
-		forward = Vector3.new(0, 0, -1)
-	end
-	forward = forward.Unit
-	local right = Vector3.new(-forward.Z, 0, forward.X)
-	return forward, right
-end
-
 local function screenPos(input: InputObject?)
 	if input and input.UserInputType == Enum.UserInputType.Touch then
-		local inset = GuiService:GetGuiInset()
-		return Vector2.new(input.Position.X, input.Position.Y) + inset
+		return Vector2.new(input.Position.X, input.Position.Y) + GuiService:GetGuiInset()
 	end
 	return UserInputService:GetMouseLocation()
 end
 
 local function maxDrag()
-	return math.max(160, camera.ViewportSize.Y * 0.32)
+	return math.max(140, camera.ViewportSize.Y * 0.3)
+end
+
+-- Weg des Balls mit einer Bande vorhersagen
+local function predictPath(origin: Vector3, dir: Vector3, length: number)
+	local filter = { folder }
+	local balls = workspace:FindFirstChild("Balls")
+	if balls then
+		table.insert(filter, balls)
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(filter, p.Character)
+		end
+	end
+	rayParams.FilterDescendantsInstances = filter
+	local points = { origin }
+	local pos, d, left = origin, dir, length
+	for _ = 1, 2 do
+		local hit = workspace:Raycast(pos, d * left, rayParams)
+		if not hit or math.abs(hit.Normal.Y) > 0.5 then
+			table.insert(points, pos + d * left)
+			break
+		end
+		local hitPos = hit.Position - d * 0.6
+		table.insert(points, hitPos)
+		left -= (hitPos - pos).Magnitude
+		local n = Vector3.new(hit.Normal.X, 0, hit.Normal.Z)
+		if n.Magnitude < 1e-3 or left <= 0.5 then
+			break
+		end
+		n = n.Unit
+		d = (d - 2 * d:Dot(n) * n).Unit
+		pos = hitPos
+	end
+	return points
 end
 
 local function updateAim(dir: Vector3, power: number)
 	aimDir = dir
 	aimPower = power
-	Hud.setPower(power)
+	emit("power", power > 0.01 and power or nil)
 	if not ball or dir.Magnitude < 1e-3 or power <= 0.01 then
 		hideDots()
+		CameraController.setAim(nil)
 		return
 	end
-	local color = Color3.fromRGB(90, 230, 110):Lerp(Color3.fromRGB(255, 70, 60), power)
-	local spacing = 0.7 + power * 2.3
-	local origin = ball.Position
-	for i, dot in dots do
-		dot.Position = origin + dir * (spacing * i)
-		dot.Color = color
-		dot.Transparency = 0.1 + (i / DOTS) * 0.6
+	CameraController.setAim(dir, power)
+	local color = Color3.fromRGB(90, 235, 120):Lerp(Color3.fromRGB(255, 210, 60), math.min(1, power * 1.6))
+	if power > 0.6 then
+		color = Color3.fromRGB(255, 210, 60):Lerp(Color3.fromRGB(255, 60, 60), (power - 0.6) / 0.4)
 	end
-end
-
-local function setCamera(scriptable: boolean)
-	if scriptable then
-		camera.CameraType = Enum.CameraType.Scriptable
-	else
-		camera.CameraType = Enum.CameraType.Custom
-		if ball then
-			camera.CameraSubject = ball
+	local length = 3 + power * 16
+	local points = predictPath(ball.Position, dir, length)
+	-- Punkte gleichmäßig auf dem Weg verteilen
+	local segs, total = {}, 0
+	for i = 1, #points - 1 do
+		local l = (points[i + 1] - points[i]).Magnitude
+		table.insert(segs, { a = points[i], b = points[i + 1], l = l })
+		total += l
+	end
+	for i, dot in dots do
+		local s = (i / DOTS) * total
+		local placed = false
+		for _, seg in segs do
+			if s <= seg.l + 1e-3 then
+				dot.Position = seg.a:Lerp(seg.b, seg.l > 0 and s / seg.l or 0)
+				placed = true
+				break
+			end
+			s -= seg.l
 		end
+		if placed then
+			local k = i / DOTS
+			dot.Color = color
+			dot.Size = Vector3.one * (0.5 - k * 0.22)
+			dot.Transparency = 0.05 + k * 0.55
+		else
+			dot.Transparency = 1
+		end
+	end
+	-- Server: Figur zur Schlagrichtung drehen
+	local now = os.clock()
+	if now - lastAimSent > 0.15 and (lastAimDir.Magnitude == 0 or lastAimDir:Dot(dir) < 0.99) then
+		lastAimSent = now
+		lastAimDir = dir
+		aimRemote:FireServer(dir)
 	end
 end
 
 local function cancelAim()
 	dragging = false
 	dragInput = nil
+	gamepadDir = nil
 	hideDots()
-	Hud.setPower(nil)
-	setCamera(false)
+	CameraController.setAim(nil)
+	emit("power", nil)
 end
 
+local fireLock = 0
 local function fire()
-	if aimPower > 0.04 and aimDir.Magnitude > 1e-3 and ready then
-		ready = false
+	if aimPower >= 0.05 and aimDir.Magnitude > 1e-3 and ready and ball and os.clock() > fireLock then
+		-- "Ready" setzt der Server zurück; bis dahin kurz sperren, damit nicht doppelt geschossen wird
+		fireLock = os.clock() + 0.6
 		shootRemote:FireServer(aimDir, aimPower)
-		Hud.setHint(nil)
+		emit("shot", aimPower)
 	end
 	cancelAim()
 end
@@ -125,41 +215,47 @@ local function beginDrag(input: InputObject)
 	dragging = true
 	dragInput = input
 	dragStart = screenPos(input)
-	setCamera(true)
+	CameraController.blockAutoAlign(3)
 	updateAim(Vector3.zero, 0)
 end
 
-local function nearBall(position: Vector2)
-	if not ball then
-		return false
-	end
-	local p, onScreen = camera:WorldToViewportPoint(ball.Position)
-	if not onScreen then
-		return false
-	end
-	return (Vector2.new(p.X, p.Y) - position).Magnitude <= TOUCH_RADIUS
-end
-
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or not ready or dragging then
+	if input.UserInputType == Enum.UserInputType.Touch then
+		activeTouches[input] = true
+		local count = 0
+		for _ in activeTouches do
+			count += 1
+		end
+		if count >= 2 and dragging then
+			cancelAim() -- zwei Finger: Kamera drehen/zoomen
+			return
+		end
+	end
+	if processed or not ready or dragging or CameraController.isIntro() or os.clock() < fireLock then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		beginDrag(input)
 	elseif input.UserInputType == Enum.UserInputType.Touch then
-		if nearBall(screenPos(input)) then
-			beginDrag(input)
-		end
+		beginDrag(input)
 	elseif input.KeyCode == Enum.KeyCode.ButtonR2 or input.KeyCode == Enum.KeyCode.ButtonA then
-		-- Controller: Kraft aufladen, Richtung = Blickrichtung der Kamera
 		dragging = true
 		dragInput = input
 		gamepadPower = 0
+	elseif input.KeyCode == Enum.KeyCode.Escape then
+		cancelAim()
 	end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		activeTouches[input] = nil
+	end
 	local d = dragInput
+	if input.UserInputType == Enum.UserInputType.MouseButton2 and dragging and d and d.UserInputType == Enum.UserInputType.MouseButton1 then
+		cancelAim() -- Rechtsklick bricht ab
+		return
+	end
 	if not dragging or not d then
 		return
 	end
@@ -171,7 +267,28 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 end)
 
+UserInputService.InputChanged:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Thumbstick1 then
+		local v = Vector2.new(input.Position.X, input.Position.Y)
+		if v.Magnitude > 0.35 then
+			local forward, right = CameraController.flatAxes()
+			gamepadDir = (forward * v.Y + right * v.X).Unit
+		end
+	end
+end)
+
 RunService.RenderStepped:Connect(function(dt)
+	-- Ring um den eigenen Ball, solange man schlagen darf
+	if ball and ball.Parent and ready then
+		local t = os.clock()
+		ring.Transparency = dragging and 0.7 or (0.35 + math.sin(t * 4) * 0.15)
+		local s = 2.4 + math.sin(t * 4) * 0.25
+		ring.Size = Vector3.new(0.06, s, s)
+		ring.CFrame = CFrame.new(ball.Position - Vector3.new(0, ball.Size.Y / 2 - 0.05, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	else
+		ring.Transparency = 1
+	end
+
 	if not dragging or not ball then
 		return
 	end
@@ -179,22 +296,25 @@ RunService.RenderStepped:Connect(function(dt)
 		cancelAim()
 		return
 	end
-	if dragInput and dragInput.UserInputType == Enum.UserInputType.Gamepad1 then
-		gamepadPower = math.min(1, gamepadPower + dt * 0.8)
-		local forward = flatCameraAxes()
-		updateAim(forward, gamepadPower)
+	local d = dragInput
+	if d and d.UserInputType == Enum.UserInputType.Gamepad1 then
+		gamepadPower = math.min(1, gamepadPower + dt * 0.75)
+		local forward = CameraController.flatAxes()
+		updateAim(gamepadDir or forward, gamepadPower)
 		return
 	end
-	local current = screenPos(dragInput)
-	local delta = current - dragStart
-	local forward, right = flatCameraAxes()
-	-- Zurückziehen = nach vorne schießen (wie eine Schleuder)
-	local world = forward * delta.Y - right * delta.X
+	local delta = screenPos(d) - dragStart
+	if delta.Magnitude < DEAD_ZONE then
+		updateAim(Vector3.zero, 0)
+		return
+	end
+	local forward, right = CameraController.flatAxes()
+	local world = forward * delta.Y - right * delta.X -- zurückziehen = nach vorne schießen
 	if world.Magnitude < 1e-3 then
 		updateAim(Vector3.zero, 0)
 		return
 	end
-	local power = math.clamp(delta.Magnitude / maxDrag(), 0, 1)
+	local power = math.clamp((delta.Magnitude - DEAD_ZONE) / maxDrag(), 0, 1)
 	updateAim(world.Unit, power)
 end)
 
@@ -205,19 +325,16 @@ function ShotController.setBall(newBall: BasePart?)
 	end
 	cancelAim()
 	ball = newBall
+	lastAimDir = Vector3.zero
 	if newBall then
-		player.CameraMinZoomDistance = 6
-		player.CameraMaxZoomDistance = 70
-		camera.CameraType = Enum.CameraType.Custom
-		camera.CameraSubject = newBall
 		local function onReady()
-			ready = newBall:GetAttribute("Ready") == true
-			if ready then
-				Hud.setHint(Hud.aimHint())
-			else
-				Hud.setHint(nil)
+			local now = newBall:GetAttribute("Ready") == true
+			if now ~= ready then
+				ready = now
+				emit("ready", ready)
 			end
 		end
+		ready = false
 		readyConn = newBall:GetAttributeChangedSignal("Ready"):Connect(onReady)
 		onReady()
 		newBall.Destroying:Connect(function()
@@ -226,26 +343,19 @@ function ShotController.setBall(newBall: BasePart?)
 			end
 		end)
 	else
-		ready = false
-		Hud.setHint(nil)
-		local char = player.Character
-		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
-		if humanoid then
-			camera.CameraSubject = humanoid
+		if ready then
+			ready = false
+			emit("ready", false)
 		end
 	end
 end
 
-function ShotController.reset()
-	ShotController.setBall(nil)
-	player.CameraMinZoomDistance = 0.5
-	player.CameraMaxZoomDistance = 128
-	camera.CameraType = Enum.CameraType.Custom
-	local char = player.Character
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		camera.CameraSubject = humanoid
-	end
+function ShotController.isReady()
+	return ready
+end
+
+function ShotController.ball()
+	return ball
 end
 
 return ShotController

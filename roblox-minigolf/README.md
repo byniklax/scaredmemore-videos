@@ -1,57 +1,118 @@
 # ⛳ Putt Party: Minigolf für Roblox
 
-Ein Minigolf-Spiel für Roblox: alleine, mit Freunden (jeder gegen jeden) oder in Teams.
-Die Lobby, alle Bahnen und die Oberfläche werden beim Start **per Code gebaut**. Du musst
-nichts von Hand in Studio zusammenklicken.
+Ein Minigolf-Spiel für Roblox: alleine, mit Freunden (jeder gegen jeden) oder im Team-Duell.
+Die Lobby, **10 Welten mit je 9 Bahnen**, die Deko und die Oberfläche werden beim Start **per Code
+gebaut**. Du musst nichts von Hand in Studio zusammenklicken.
 
-## Was schon drin ist
+> Warum das Spiel so aufgebaut ist (Reichweite, Wiederkommen, Einnahmen), steht in
+> **[docs/STRATEGIE.md](docs/STRATEGIE.md)**.
 
-- **Lobby (Clubhaus-Insel)** mit drei leuchtenden Spielfeldern:
-  - 🟢 **Solo**: draufstellen und sofort losspielen
-  - 🔵 **Jeder gegen Jeden**: alle, die auf dem Feld stehen, spielen nach 12 s Countdown zusammen
-  - 🔴 **Teams**: *Team Kokos* gegen *Team Ananas*, ab 2 Spielern. Gewertet wird pro Bahn das beste Ergebnis im Team („Best Ball“).
-- **Welt 1: Tropeninsel** mit 9 Bahnen: Aufwärmen, Die Kurve, Sandbank, Windmühle (drehender Balken),
-  Lagune (Wasser), Sprungschanze (über eine Schlucht springen), Turbo-Kehre (Turbo-Felder),
-  Flipper (Bumper) und Großes Finale (alles zusammen und ein fahrender Block)
-- **Steuerung**: klicken bzw. auf den Ball tippen, zurückziehen, loslassen (wie eine Schleuder).
-  Das funktioniert mit Maus, Handy/Tablet und Controller (R2 gedrückt halten).
-- Par, Schlagzähler, max. 8 Schläge, 90 Sekunden pro Bahn, Strafschlag bei Wasser und Absturz
-- Meldungen wie „Birdie!“ und „HOLE IN ONE!“, eine Scorecard nach jeder Bahn und ein Endergebnis mit Konfetti
-- **Münzen** und Statistik (Hole-in-Ones, Siege) werden gespeichert und in der Spielerliste angezeigt
-- Knopf **„Freunde einladen“** (funktioniert im veröffentlichten Spiel)
+## Was drin ist
+
+### Welt
+- **Lobby-Insel** mit Brunnen und drehendem Pokal, Willkommensbogen, tanzenden Brainrot-Figuren
+  auf einer Bühne, Palmen, Ballons, Möwen und Delfinen. Dazu kommen **10 Portale** im Kreis, eins pro Welt.
+- **Team-Duell-Feld**: zufällige Welt, zwei Teams, gewertet wird pro Bahn der beste Ball im Team.
+- **Pro-Shop** und **Schatztruhe** (Tagesbonus) in der Lobby, mit Taste/Tippen öffnen.
+- **4 Ranglisten** als Tafeln: meiste Siege, meiste verdiente Münzen, meiste Spielzeit, meiste Hole-in-Ones.
+- **10 Inseln** auf einem Ring um die Lobby. Jede hat ein eigenes Wahrzeichen, eigene Tiere und Figuren,
+  eigenes Licht und Wetter:
+
+| # | Welt | Ab Level | Besonderheit |
+|---|---|---|---|
+| 1 | 🏝️ Tropeninsel | 1 | Klassiker mit Windmühle und Riesen-Golfball |
+| 2 | 🦈 Brainrot-Chaos | 1 | eigene Brainrot-Figuren als Deko und Hindernisse |
+| 3 | 🌊 Windige Küste | 1 | Wind auf jeder Bahn, Leuchtturm, Möwen |
+| 4 | 🦖 Dino-Tal | 2 | T-Rex, Brachiosaurus, Wasserfall, Teergruben |
+| 5 | 🍭 Candyland | 3 | Süßigkeiten-Schloss, Gummibären |
+| 6 | ❄️ Winterwunderland | 5 | Eis (rutscht!), Schneemänner, Pinguine |
+| 7 | 🤠 Wilder Westen | 7 | Saloon, Geier, Steppenläufer |
+| 8 | 🚀 Mondbasis | 9 | wenig Schwerkraft, Rakete, UFO |
+| 9 | 👻 Spukschloss | 12 | Nacht, Geister, Fledermäuse |
+| 10 | 🌋 Vulkaninsel | 15 | Lava, Drache, Glut |
+
+- Bahnen mit Sand, Matsch, Eis, Wasser, Schluchten, Turbo-Feldern, Sprungschanzen, Teleportern,
+  Bumpern, Drehbalken, Schiebern, Toren und Pendeln.
+- **Animierte 3D-Deko** (läuft auf dem Client, nur in der Nähe der Kamera): kreisende Vögel und Drachen,
+  springende Delfine, wackelnde Dinos, tanzende Figuren, drehende Windmühlen und Planeten.
+
+### Spielgefühl
+- **Kamera aus der Vogelperspektive**, schräg von oben und nah am Ball. Sie schaut automatisch etwas
+  in Richtung Loch bzw. in die Zielrichtung und fliegt zu Beginn jeder Bahn einmal darüber.
+  - Drehen: `Q`/`E`, `A`/`D`, Pfeiltasten, rechte Maustaste, zwei Finger oder der rechte Stick.
+  - Zoomen: Mausrad oder zwei Finger.
+  - `Tab` bzw. 🗺️ zeigt die ganze Bahn.
+- **Schlagen**: drücken, zurückziehen, loslassen. Die Ziellinie zeigt die Richtung inklusive erster Bande.
+  - Die Figur steht seitlich zum Ball und holt beim Zurückziehen schon aus.
+  - Beim Loslassen schwingt sie den Schläger. Es wird **keine Laufanimation** mehr abgespielt,
+    also kein „Rennen auf der Stelle“ mehr.
+- Turbo-Felder können den Ball nicht mehr endlos zwischen Wand und Feld festhalten (Bug auf Bahn 7 behoben):
+  - Turbo wirkt pro Schlag nur 2,5 Sekunden.
+  - Ein Ball, der sich bewegt, aber nicht vom Fleck kommt, wird erkannt.
+  - Nach spätestens 15 Sekunden wird jeder Ball sicher abgelegt.
+
+### Belohnungen und Shop
+- Münzen und XP gibt es für jede Runde. Extra-Münzen bekommst du für:
+  - Schläge unter Par
+  - Hole-in-Ones
+  - Siege
+  - den ersten Abschluss einer Welt
+  - Spielen mit Freunden (+25 %)
+- Mit dem **Level** werden neue Welten freigeschaltet. In der Gruppe darf jeder mit, wenn einer die Welt schon hat.
+- **Pro-Shop mit 64 Gegenständen**: Bälle, Schweife, Schläger, Einloch-Effekte und Titel.
+  - Es gibt täglich wechselnde Angebote mit 25 % Rabatt.
+  - Manche Gegenstände gibt es nur über Erfolge oder das Level.
+- **Tagesbonus** mit 7-Tage-Serie und **Geschenke** nach 3, 10, 20, 35 und 60 Minuten Spielzeit.
+- **Willkommensgeschenk** (100 Münzen) und auf Wunsch ein Bonus für Mitglieder deiner Roblox-Gruppe.
+- **Robux-Seite** im Shop mit VIP-Pass, Pass für doppelte Münzen und Münzpaketen. Die Seite ist ausgeblendet,
+  bis du IDs einträgst (siehe unten).
 
 ## Schnellstart (ohne Vorkenntnisse)
 
 1. Installiere **Roblox Studio** (kostenlos): https://create.roblox.com
 2. Lade die Datei **`PuttParty.rbxlx`** aus diesem Ordner herunter.
 3. Öffne sie per Doppelklick oder über *Datei → Öffnen* in Roblox Studio.
-4. Drück oben auf **Play** (▶). Lauf auf das grüne **SOLO**-Feld, und schon geht es los.
+4. Drück oben auf **Play** (▶). Folge der goldenen Linie zum ersten Portal oder tippe links auf **SPIELEN**.
 
-> Vor dem Drücken auf Play ist die Welt leer, das ist Absicht. Insel, Lobby und Bahnen
-> baut der Server erst beim Start auf.
+> Vor dem Drücken auf Play ist die Welt leer, das ist Absicht. Lobby und Inseln baut der Server
+> erst beim Start auf. Die Lobby steht sofort, die 10 Inseln entstehen in den ersten Sekunden
+> nacheinander (eine Welt ist spielbar, sobald sie fertig ist).
 
 ### Mit mehreren Spielern testen
 Oben im Reiter **Test** wählst du bei *Clients and Servers* 2–3 Spieler und klickst **Start**.
-Es öffnen sich mehrere Fenster, in jedem ist ein Spieler. Stellt euch gemeinsam auf das blaue
-oder rote Feld.
+Stellt euch gemeinsam in ein Portal, dann startet nach 10 Sekunden eine gemeinsame Runde.
+Mit dem Knopf **JETZT STARTEN** geht es sofort los.
 
-### Speichern der Münzen in Studio aktivieren
-*Home → Game Settings → Security → „Enable Studio Access to API Services“* einschalten.
-Ohne diese Einstellung läuft alles, die Münzen werden aber nicht gespeichert.
-Dafür muss das Spiel vorher einmal veröffentlicht sein (siehe unten).
+### Wichtige Einstellungen in Studio
+- **Speichern aktivieren**: *Home → Game Settings → Security → „Enable Studio Access to API Services“*.
+  Ohne diese Einstellung läuft alles, aber Münzen, Level und Ranglisten werden nicht gespeichert.
+  Dafür muss das Spiel einmal veröffentlicht sein.
+- **Avatar-Typ**: *Game Settings → Avatar → R15* (empfohlen). R6 funktioniert auch, R15 sieht beim
+  Schlagen besser aus.
 
-## Veröffentlichen, damit Freunde mitspielen können
+## Veröffentlichen und Geld verdienen
 
-1. In Studio: *Datei → Publish to Roblox*, dann Name und Beschreibung eingeben.
+1. In Studio: *Datei → Publish to Roblox*, dann Name, Beschreibung, Icon und Vorschaubilder.
 2. Auf https://create.roblox.com bei deinem Spiel unter *Zugriff/Privacy* auf **Öffentlich** stellen.
-3. Freunde finden das Spiel über dein Profil oder den Einladen-Knopf in der Lobby.
-   Wenn du im Spiel bist, können sie dir auch direkt „nachjoinen“.
-4. Wer ganz unter sich sein will: *Monetization → Private Servers* aktivieren (geht auch kostenlos).
+3. **Gamepasses anlegen** (*Creator Dashboard → dein Spiel → Monetarisierung → Pässe*):
+   - „VIP“, Preisvorschlag 299 Robux
+   - „Doppelte Münzen“, Preisvorschlag 199 Robux
+4. **Entwicklerprodukte anlegen** (*Monetarisierung → Entwicklerprodukte*) für die Münzpakete:
+   - 500 Münzen: 49 Robux
+   - 2.000 Münzen: 149 Robux
+   - 6.000 Münzen: 399 Robux
+   - 15.000 Münzen: 899 Robux
+5. Die IDs in `src/shared/Config.luau` unter `Monetization` eintragen, Datei neu bauen und veröffentlichen.
+   Solange dort `0` steht, zeigt der Shop „Bald verfügbar“.
+6. Optional: eine Roblox-Gruppe anlegen und deren ID bei `GroupId` eintragen. Mitglieder bekommen dann
+   einmalig 500 Münzen, das bringt Gruppen-Mitglieder (die Benachrichtigungen bekommen).
+
+Mehr dazu, inklusive Startplan und Video-Ideen: [docs/STRATEGIE.md](docs/STRATEGIE.md).
 
 ## Eigene Bahnen bauen
 
-Alle Bahnen stehen in `src/shared/Courses/Tropical.luau` als kleine Textbilder. Ein Zeichen ist
-ein Feld von 4×4 Studs:
+Alle Welten liegen in `src/shared/Courses/`, eine Datei pro Welt. Jede Bahn ist ein kleines Textbild,
+ein Zeichen ist ein Feld von 4×4 Studs:
 
 | Zeichen | Bedeutung |
 |---|---|
@@ -60,11 +121,14 @@ ein Feld von 4×4 Studs:
 | `O` | Loch (genau 1×) |
 | `#` | nichts, dort steht automatisch eine Bande |
 | `s` | Sandbunker (bremst stark) |
-| `~` | Wasser (+1 Strafschlag) |
+| `m` | Matsch (bremst) |
+| `i` | Eis (rutscht weit) |
+| `~` | Wasser/Lava/Teer je nach Welt (+1 Strafschlag) |
 | `_` | Schlucht (+1 Strafschlag) |
-| `J` | Sprungschanze |
+| `J` | Sprungschanze (der Ball springt in seiner Rollrichtung) |
 | `+` | Bumper (Prellpfosten) |
 | `>` `<` `^` `v` | Turbo-Feld in Pfeilrichtung (`^` = zur ersten Zeile hin) |
+| `1` → `2`, `3` → `4` | Teleporter (Eingang → Ausgang) |
 
 Beispiel:
 
@@ -72,6 +136,7 @@ Beispiel:
 {
 	name = "Meine Bahn",
 	par = 3,
+	wind = { 2, 0 }, -- optional: Wind nach rechts
 	map = {
 		"..O..",
 		".....",
@@ -81,14 +146,20 @@ Beispiel:
 	},
 	obstacles = {
 		{ kind = "spinner", tile = { 3, 4 }, length = 2.8, speed = 1.4 },
+		{ kind = "gate", tile = { 3, 2 }, size = { 3, 1 }, period = 3, phase = 0 },
 	},
 },
 ```
 
-Danach testest du die Bahnen mit `luau tests/courses.test.luau` (prüft z. B., ob das Loch
-erreichbar ist) und baust die Datei neu (siehe unten).
+Hindernisse: `spinner` (Drehbalken), `slider` (Schieber von `from` nach `to`), `gate` (Tor, das
+auf- und zugeht) und `pendulum` (Pendel). Eine neue Welt trägst du in `src/shared/CourseList.luau` ein.
 
-Spielwerte wie Schlagkraft, Reibung, Zeitlimit und Münzen findest du in `src/shared/Config.luau`.
+Danach prüfst du die Bahnen mit `luau tests/courses.test.luau`. Der Test schaut z. B., ob das Loch
+erreichbar ist, ob Sprünge sicher landen und ob Turbo-Felder nicht direkt in eine Wand zeigen.
+Anschließend baust du die Datei neu (siehe unten).
+
+Spielwerte wie Schlagkraft, Reibung, Kamera, Zeitlimit, Münzen und Tagesbonus stehen in
+`src/shared/Config.luau`. Alle Shop-Gegenstände stehen in `src/shared/Items.luau`.
 
 ## Für Fortgeschrittene: Rojo
 
@@ -102,24 +173,26 @@ rojo serve                                           # live mit Studio synchroni
 Ordner:
 
 ```
-src/shared/   → ReplicatedStorage.Shared   (Config, Bahnen, TileMap)
-src/server/   → ServerScriptService.Server (Main, Runden, Ball, Lobby, Speichern)
-src/client/   → StarterPlayerScripts.Client (Oberfläche, Steuerung)
-tests/        → Tests außerhalb von Roblox
+src/shared/        → ReplicatedStorage.Shared   (Config, Welten, Items, Themen, TileMap)
+src/server/        → ServerScriptService.Server (Runden, Ball, Daten, Shop, Belohnungen, Ranglisten, Robux)
+src/server/World/  → Welt-Bau (Lobby, Inseln, Bahnen, Hindernisse, Deko, Tiere, Wahrzeichen)
+src/client/        → StarterPlayerScripts.Client (Kamera, Steuerung, Golfer-Pose, Menüs, Deko-Animation)
+tests/             → Tests außerhalb von Roblox
+docs/              → Strategie
 ```
 
 Tests:
 
 ```bash
-luau tests/courses.test.luau                    # Bahnen prüfen
-lune run tests/smoke.lune.luau PuttParty.rbxlx  # Welt mit nachgebildeter Roblox-API aufbauen
+luau tests/courses.test.luau                    # alle 90 Bahnen prüfen
+sh tests/analyze.sh                             # Luau-Analyse aller Dateien
+lune run tests/smoke.lune.luau PuttParty.rbxlx  # Welt, Shop, Belohnungen und Oberfläche mit nachgebildeter Roblox-API
 ```
 
-## Nächste Schritte (Ideen)
+## Ehrlicher Stand
 
-- [ ] Shop für Ball-Skins, Schweife und Hüte (Münzen gibt es schon)
-- [ ] Weitere Welten: Candyland, Vulkan, Mond (wenig Schwerkraft), Spukschloss
-- [ ] Bestenlisten (global und pro Bahn)
-- [ ] Party-Codes für private Runden
-- [ ] Chaos-Modus mit Power-ups
-- [ ] Tägliche Aufgaben und Badges
+Alles ist automatisch geprüft: die Bahnen, die Typ-Analyse und ein Rauchtest mit der echten
+Roblox-API (Lune). Der Rauchtest baut alle 10 Welten, wendet jeden Shop-Gegenstand an, rechnet die
+Deko-Animationen und baut alle Menüs auf. **Echte Physik, Kamera und Animationen kann man aber nur
+in Roblox Studio sehen.** Kleinigkeiten wie die genaue Schläger-Haltung, Ballgefühl oder
+Kamera-Abstand lassen sich in `Config.luau` nachjustieren.

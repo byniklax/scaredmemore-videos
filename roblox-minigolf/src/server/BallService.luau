@@ -1,10 +1,17 @@
--- Ballphysik: Schlag, Bremsen, Turbo, Sprung, Loch und Strafen.
+-- Ballphysik: Schlag, Bremsen, Wind, Turbo, Sprung, Portale, Loch und Strafen.
 -- Die Bälle gehören dem Server, damit niemand schummeln kann.
+--
+-- Schutz gegen Endlosschleifen (früherer Bug auf Bahn 7):
+--  * Turbo-Felder schieben nur rollende Bälle in ihre Richtung, nie gegen die Bewegung,
+--    und pro Schlag höchstens Config.BoostBudget Sekunden lang.
+--  * Kommt ein Ball nicht vom Fleck oder rollt zu lange, wird er auf die nächste sichere Kachel gelegt.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local TileMap = require(Shared.TileMap)
 
 local BallService = {}
 
@@ -18,6 +25,7 @@ local active = {}
 local ballFolder = Instance.new("Folder")
 ballFolder.Name = "Balls"
 ballFolder.Parent = workspace
+BallService.folder = ballFolder
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -29,7 +37,13 @@ local function horizontal(v: Vector3)
 	return Vector3.new(v.X, 0, v.Z)
 end
 
--- callbacks: onRest(ball), onSunk(ball), onHazard(ball, kind)
+local function setState(self, state)
+	self.state = state
+	self.part:SetAttribute("State", state)
+	self.part:SetAttribute("Ready", state == "ready")
+end
+
+-- callbacks: onRest(ball), onSunk(ball), onHazard(ball, kind), onPortal(ball, from, to), onJump(ball), onImpact(ball)
 function BallService.create(owner: Player, hole, color: Color3, callbacks)
 	local p = Instance.new("Part")
 	p.Name = "Ball_" .. owner.UserId
@@ -43,27 +57,10 @@ function BallService.create(owner: Player, hole, color: Color3, callbacks)
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p:SetAttribute("Owner", owner.UserId)
-	p:SetAttribute("Ready", true)
-
-	-- Schweif
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, 0.3, 0)
-	a0.Parent = p
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -0.3, 0)
-	a1.Parent = p
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Color = ColorSequence.new(color)
-	trail.Transparency = NumberSequence.new(0.3, 1)
-	trail.Lifetime = 0.35
-	trail.MinLength = 0.05
-	trail.LightEmission = 0.3
-	trail.Parent = p
 
 	-- Namensschild
 	local gui = Instance.new("BillboardGui")
+	gui.Name = "Name"
 	gui.Size = UDim2.fromOffset(120, 22)
 	gui.StudsOffset = Vector3.new(0, 1.4, 0)
 	gui.AlwaysOnTop = true
@@ -81,19 +78,29 @@ function BallService.create(owner: Player, hole, color: Color3, callbacks)
 	gui.Parent = p
 
 	p.Parent = ballFolder
-	p:SetNetworkOwner(nil)
+	pcall(function()
+		p:SetNetworkOwner(nil)
+	end)
 
 	local self = setmetatable({
 		owner = owner,
 		part = p,
 		hole = hole,
 		callbacks = callbacks,
-		state = "ready", -- ready | moving | sunk | frozen
+		state = "ready",
 		lastRest = hole.teeSpawn,
 		restTimer = 0,
 		movingTime = 0,
+		boostTime = 0,
 		jumpCooldown = 0,
+		portalCooldown = 0,
+		airborne = false,
+		airTime = 0,
+		stuckClock = 0,
+		stuckFrom = hole.teeSpawn,
+		shotId = 0,
 	}, Ball)
+	setState(self, "ready")
 	active[self] = true
 	return self
 end
@@ -102,6 +109,7 @@ function Ball:isReady()
 	return self.state == "ready"
 end
 
+-- Schlag: erst holt die Figur aus, nach SwingImpactDelay trifft der Schläger den Ball
 function Ball:shoot(direction: Vector3, power: number)
 	if self.state ~= "ready" then
 		return false
@@ -112,43 +120,64 @@ function Ball:shoot(direction: Vector3, power: number)
 	end
 	power = math.clamp(power, 0, 1)
 	local speed = Config.MinShotSpeed + (Config.MaxShotSpeed - Config.MinShotSpeed) * power
-	self.lastRest = self.part.Position
-	self.state = "moving"
-	self.restTimer = 0
-	self.movingTime = 0
-	self.part:SetAttribute("Ready", false)
-	self.part.AssemblyAngularVelocity = Vector3.zero
-	self.part.AssemblyLinearVelocity = dir.Unit * speed
+	self.shotId += 1
+	local shotId = self.shotId
+	setState(self, "swinging")
+	task.delay(Config.SwingImpactDelay, function()
+		if self.state ~= "swinging" or self.shotId ~= shotId or not self.part.Parent then
+			return
+		end
+		self.lastRest = self.part.Position
+		self.restTimer = 0
+		self.movingTime = 0
+		self.boostTime = 0
+		self.stuckClock = 0
+		self.stuckFrom = self.part.Position
+		self.part.Anchored = false
+		self.part.AssemblyAngularVelocity = Vector3.zero
+		self.part.AssemblyLinearVelocity = dir.Unit * speed
+		setState(self, "moving")
+		if self.callbacks.onImpact then
+			self.callbacks.onImpact(self, power)
+		end
+	end)
 	return true
 end
 
 function Ball:freeze()
-	self.state = "frozen"
+	setState(self, "frozen")
 	self.part.Anchored = true
-	self.part:SetAttribute("Ready", false)
 end
 
 function Ball:resetTo(position: Vector3)
-	self.part.AssemblyLinearVelocity = Vector3.zero
-	self.part.AssemblyAngularVelocity = Vector3.zero
-	self.part.CFrame = CFrame.new(position)
-	self.state = "ready"
+	local p = self.part
+	p.Anchored = false
+	p.AssemblyLinearVelocity = Vector3.zero
+	p.AssemblyAngularVelocity = Vector3.zero
+	p.CFrame = CFrame.new(position)
+	p.Transparency = 0
 	self.restTimer = 0
-	self.part:SetAttribute("Ready", true)
+	self.airborne = false
+	self.lastRest = position
+	setState(self, "ready")
+end
+
+-- Neue Bahn: Ball an den Abschlag
+function Ball:moveToHole(hole)
+	self.hole = hole
+	self:resetTo(hole.teeSpawn)
 end
 
 function Ball:sink()
-	self.state = "sunk"
+	setState(self, "sunk")
 	local p = self.part
-	p:SetAttribute("Ready", false)
 	p.Anchored = true
 	p.AssemblyLinearVelocity = Vector3.zero
 	local cup = self.hole.cupPos
-	local tween = TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+	TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		CFrame = CFrame.new(cup.X, cup.Y - 0.9, cup.Z),
 		Transparency = 0.6,
-	})
-	tween:Play()
+	}):Play()
 	self.callbacks.onSunk(self)
 end
 
@@ -159,8 +188,26 @@ function Ball:destroy()
 	end
 end
 
+-- Ball sicher hinlegen (nächste sichere Kachel, falls er auf etwas Unpassendem liegt)
+function Ball:settle()
+	local p = self.part
+	p.AssemblyLinearVelocity = Vector3.zero
+	p.AssemblyAngularVelocity = Vector3.zero
+	local hole = self.hole
+	local kind = hole.tileAt(p.Position)
+	if not TileMap.isSafe(kind) and kind ~= "cup" then
+		local safe = hole.safePosition(p.Position)
+		p.CFrame = CFrame.new(safe)
+	end
+	self.lastRest = p.Position
+	self.airborne = false
+	setState(self, "ready")
+	self.callbacks.onRest(self)
+end
+
 function Ball:step(dt: number)
-	if self.state == "sunk" or self.state == "frozen" then
+	local state = self.state
+	if state == "sunk" or state == "frozen" then
 		return
 	end
 	local p = self.part
@@ -174,8 +221,9 @@ function Ball:step(dt: number)
 	local hv = horizontal(v)
 	local hole = self.hole
 
-	-- Wasser oder Schlucht?
-	if pos.Y < hole.floorTop - Config.HazardDepth then
+	-- Wasser, Lava oder Schlucht?
+	local outside = math.abs(pos.X - hole.center.X) > hole.size.X / 2 + 12 or math.abs(pos.Z - hole.center.Z) > hole.size.Z / 2 + 12
+	if pos.Y < hole.floorTop - Config.HazardDepth or outside then
 		local kind = hole.tileAt(pos)
 		self:resetTo(self.lastRest)
 		self.callbacks.onHazard(self, kind)
@@ -186,7 +234,7 @@ function Ball:step(dt: number)
 	local toCup = Vector3.new(hole.cupPos.X - pos.X, 0, hole.cupPos.Z - pos.Z)
 	local dist = toCup.Magnitude
 	local nearFloor = pos.Y < hole.floorTop + RADIUS + 0.4
-	if nearFloor and dist < Config.CupRadius and hv.Magnitude < Config.CupSinkMaxSpeed then
+	if state == "moving" and nearFloor and dist < Config.CupRadius and hv.Magnitude < Config.CupSinkMaxSpeed then
 		self:sink()
 		return
 	end
@@ -195,78 +243,122 @@ function Ball:step(dt: number)
 	local result = workspace:Raycast(pos, Vector3.new(0, -(RADIUS + 0.35), 0), rayParams)
 	local grounded = result ~= nil
 	self.jumpCooldown = math.max(0, self.jumpCooldown - dt)
+	self.portalCooldown = math.max(0, self.portalCooldown - dt)
+	local vy = v.Y
+	local gravityScale = hole.gravityScale or 1
 
-	if grounded then
-		local surface = result.Instance:GetAttribute("Surface") or "Grass"
-		local vy = v.Y
+	if self.airborne then
+		self.airTime += dt
+		if grounded and self.airTime > 0.15 and vy <= 1 then
+			self.airborne = false
+			hv *= Config.JumpLandDamping
+			p.AssemblyLinearVelocity = Vector3.new(hv.X, math.min(vy, 0), hv.Z)
+			v = p.AssemblyLinearVelocity
+		end
+	end
 
-		if surface == "Boost" then
-			local d = result.Instance:GetAttribute("BoostDir")
-			if typeof(d) == "Vector3" then
-				local along = hv:Dot(d)
-				if along < Config.BoostSpeed then
-					hv += d * (Config.BoostSpeed - along)
+	-- Weniger Schwerkraft (Mondbasis): in der Luft ein Teil der Schwerkraft ausgleichen
+	if not grounded and gravityScale < 1 then
+		vy += Config.Gravity * (1 - gravityScale) * dt
+		p.AssemblyLinearVelocity = Vector3.new(hv.X, vy, hv.Z)
+	end
+
+	if state == "moving" then
+		-- Wind schiebt rollende Bälle
+		if hole.wind and hole.wind.Magnitude > 0 then
+			hv += hole.wind * Config.WindScale * dt
+		end
+
+		if grounded then
+			local floor = result.Instance
+			local surface = floor:GetAttribute("Surface") or "Grass"
+
+			if surface == "Boost" and self.boostTime < Config.BoostBudget then
+				local d = floor:GetAttribute("BoostDir")
+				if typeof(d) == "Vector3" then
+					local along = hv:Dot(d)
+					if along >= -1 and along < Config.BoostSpeed then
+						hv += d * (Config.BoostSpeed - along)
+						self.boostTime += dt
+					end
 				end
-				if self.state == "ready" then
-					self.state = "moving"
-					p:SetAttribute("Ready", false)
+			elseif surface == "Jump" and self.jumpCooldown <= 0 and not self.airborne and hv.Magnitude >= Config.JumpMinSpeed then
+				hv = hv.Unit * Config.JumpForward
+				vy = Config.JumpVelocity * math.sqrt(gravityScale)
+				self.jumpCooldown = 0.6
+				self.airborne = true
+				self.airTime = 0
+				if self.callbacks.onJump then
+					self.callbacks.onJump(self)
+				end
+			elseif surface == "Portal" and self.portalCooldown <= 0 then
+				local target = floor:GetAttribute("PortalTo")
+				if typeof(target) == "Vector3" then
+					local from = pos
+					local speed = math.max(hv.Magnitude * 0.9, 8)
+					local dir = hv.Magnitude > 0.1 and hv.Unit or Vector3.new(0, 0, -1)
+					p.CFrame = CFrame.new(target)
+					hv = dir * speed
+					vy = 0
+					self.portalCooldown = Config.PortalCooldown
+					self.stuckFrom = target
+					if self.callbacks.onPortal then
+						self.callbacks.onPortal(self, from, target)
+					end
 				end
 			end
-		elseif surface == "Jump" and self.jumpCooldown <= 0 and hv.Magnitude > 3 then
-			local forward = math.max(hv.Magnitude, Config.JumpForwardMin)
-			hv = hv.Unit * forward
-			vy = Config.JumpVelocity
-			self.jumpCooldown = 0.5
-		end
 
-		-- Bremsen (Roblox-Kugeln rollen sonst fast ewig)
-		local speed = hv.Magnitude
-		if speed > 0 and surface ~= "Boost" then
-			local k = Config.Friction[surface] or Config.Friction.Grass
-			local newSpeed = math.max(0, speed * math.exp(-k * dt) - Config.RollingDecel * dt)
-			local factor = newSpeed / speed
-			hv *= factor
-			p.AssemblyAngularVelocity *= factor
-		end
+			-- Bremsen (Roblox-Kugeln rollen sonst fast ewig)
+			local speed = hv.Magnitude
+			if speed > 0 and surface ~= "Boost" and not self.airborne then
+				local k = Config.Friction[surface] or Config.Friction.Grass
+				local decel = surface == "Ice" and Config.RollingDecel * 0.15 or Config.RollingDecel
+				local newSpeed = math.max(0, speed * math.exp(-k * dt) - decel * dt)
+				local factor = newSpeed / speed
+				hv *= factor
+				p.AssemblyAngularVelocity *= factor
+			end
 
-		-- Magnet: langsame Bälle kurz vor dem Loch fallen leichter hinein
-		if dist < Config.CupMagnetRadius and dist > 0.05 and hv.Magnitude < 10 and self.state == "moving" then
-			hv += toCup.Unit * Config.CupMagnetStrength * dt
+			-- Magnet: langsame Bälle kurz vor dem Loch fallen leichter hinein
+			if dist < Config.CupMagnetRadius and dist > 0.05 and hv.Magnitude < 10 then
+				hv += toCup.Unit * Config.CupMagnetStrength * dt
+			end
 		end
 
 		p.AssemblyLinearVelocity = Vector3.new(hv.X, vy, hv.Z)
-		v = p.AssemblyLinearVelocity
-	end
 
-	-- Ruhe erkennen
-	if self.state == "moving" then
+		-- Ruhe erkennen
 		self.movingTime += dt
-		local resting = grounded and hv.Magnitude < Config.RestSpeed and math.abs(v.Y) < 1.5
+		local resting = grounded and not self.airborne and hv.Magnitude < Config.RestSpeed and math.abs(vy) < 1.5
 		if resting then
 			self.restTimer += dt
 		else
 			self.restTimer = 0
 		end
-		if self.restTimer >= Config.RestTime or self.movingTime > Config.MaxRollTime then
-			p.AssemblyLinearVelocity = Vector3.zero
-			p.AssemblyAngularVelocity = Vector3.zero
-			if not hole.isSolidAt(p.Position) then
-				-- Liegt irgendwo, wo er nicht sein darf: zurück
-				self:resetTo(self.lastRest)
-			else
-				self.state = "ready"
-				self.lastRest = p.Position
-				p:SetAttribute("Ready", true)
+
+		-- Wächter: kommt der Ball nicht vom Fleck, obwohl er sich bewegt?
+		self.stuckClock += dt
+		local stuck = false
+		if self.stuckClock >= Config.StuckCheckTime then
+			if (p.Position - self.stuckFrom).Magnitude < Config.StuckDistance and self.movingTime > Config.StuckCheckTime then
+				stuck = true
 			end
-			self.callbacks.onRest(self)
+			self.stuckClock = 0
+			self.stuckFrom = p.Position
 		end
-	elseif self.state == "ready" then
-		if hv.Magnitude > 2 then
+
+		if self.restTimer >= Config.RestTime or self.movingTime > Config.MaxRollTime or stuck then
+			self:settle()
+		end
+	elseif state == "ready" then
+		if hv.Magnitude > 2.5 and grounded then
 			-- Von einem Hindernis angeschoben
-			self.state = "moving"
+			setState(self, "moving")
 			self.restTimer = 0
 			self.movingTime = 0
-			p:SetAttribute("Ready", false)
+			self.boostTime = Config.BoostBudget -- angeschobene Bälle bekommen keinen Turbo
+			self.stuckClock = 0
+			self.stuckFrom = p.Position
 		elseif grounded then
 			p.AssemblyLinearVelocity = Vector3.new(0, math.min(v.Y, 0), 0)
 			p.AssemblyAngularVelocity = Vector3.zero
