@@ -1,0 +1,177 @@
+[
+ {
+  "dur": 5.33,
+  "segs": [
+   {
+    "text": "Sie fahren Freitag um sechzehn Uhr fünfundvierzig auf der A sieben.",
+    "start": 0.0,
+    "end": 3.774
+   },
+   {
+    "text": "Mit hundertdreißig.",
+    "start": 4.274,
+    "end": 5.33
+   }
+  ]
+ },
+ {
+  "dur": 4.364,
+  "segs": [
+   {
+    "text": "Im Rückspiegel nähert sich die Internationale Raumstation.",
+    "start": 0.0,
+    "end": 3.034
+   },
+   {
+    "text": "Mit Lichthupe.",
+    "start": 3.534,
+    "end": 4.364
+   }
+  ]
+ },
+ {
+  "dur": 10.027,
+  "segs": [
+   {
+    "text": "Die I S S ist hundertneun Meter breit, wiegt vierhundertzwanzig Tonnen, und fährt achtundzwanzigtausend Kilometer pro Stunde.",
+    "start": 0.0,
+    "end": 7.573
+   },
+   {
+    "text": "Zugelassen ist sie als Wohnmobil.",
+    "start": 8.073,
+    "end": 10.027
+   }
+  ]
+ },
+ {
+  "dur": 6.574,
+  "segs": [
+   {
+    "text": "Sie setzt den Blinker, und überholt links.",
+    "start": 0.0,
+    "end": 2.227
+   },
+   {
+    "text": "Das ist zulässig.",
+    "start": 2.727,
+    "end": 3.593
+   },
+   {
+    "text": "Paragraf fünf: Es ist links zu überholen.",
+    "start": 4.093,
+    "end": 6.574
+   }
+  ]
+ },
+ {
+  "dur": 4.078,
+  "segs": [
+   {
+    "text": "Ein Astronaut winkt aus dem Fenster.",
+    "start": 0.0,
+    "end": 1.927
+   },
+   {
+    "text": "Er zeigt auf Ihren Reifendruck.",
+    "start": 2.427,
+    "end": 4.078
+   }
+  ]
+ },
+ {
+  "dur": 2.267,
+  "segs": [
+   {
+    "text": "In dreihundert Metern endet die Schwerkraft.",
+    "start": 0.0,
+    "end": 2.267
+   }
+  ]
+ },
+ {
+  "dur": 1.378,
+  "segs": [
+   {
+    "text": "Wie verhalten Sie sich richtig?",
+    "start": 0.0,
+    "end": 1.378
+   }
+  ]
+ },
+ {
+  "dur": 11.483,
+  "segs": [
+   {
+    "text": "Antwort A: Sie bilden eine Rettungsgasse.",
+    "start": 0.0,
+    "end": 2.453
+   },
+   {
+    "text": "Antwort B: Sie hupen.",
+    "start": 2.953,
+    "end": 4.345
+   },
+   {
+    "text": "Antwort C: Sie beantragen eine eigene Umlaufbahn.",
+    "start": 4.845,
+    "end": 8.132
+   },
+   {
+    "text": "Antwort D: Sie reichen ein Käsebrot hinüber.",
+    "start": 8.632,
+    "end": 11.483
+   }
+  ]
+ },
+ {
+  "dur": 3.725,
+  "segs": [
+   {
+    "text": "Richtig ist D.",
+    "start": 0.0,
+    "end": 0.917
+   },
+   {
+    "text": "Ein Käsebrot darf nicht abgelehnt werden.",
+    "start": 1.417,
+    "end": 3.726
+   }
+  ]
+ },
+ {
+  "dur": 7.715,
+  "segs": [
+   {
+    "text": "Die I S S koppelt an Ihrer Anhängerkupplung an.",
+    "start": 0.0,
+    "end": 2.832
+   },
+   {
+    "text": "Sie ziehen sie jetzt in die Umlaufbahn.",
+    "start": 3.332,
+    "end": 5.312
+   },
+   {
+    "text": "Die Ausfahrt Kassel haben Sie verpasst.",
+    "start": 5.812,
+    "end": 7.715
+   }
+  ]
+ },
+ {
+  "dur": 4.5,
+  "segs": [
+   {
+    "text": "A, B, C oder D?",
+    "start": 0.0,
+    "end": 2.355
+   },
+   {
+    "text": "Schreiben Sie es in die Kommentare.",
+    "start": 2.855,
+    "end": 4.5
+   }
+  ]
+ }
+]
