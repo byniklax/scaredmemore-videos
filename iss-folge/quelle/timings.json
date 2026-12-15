@@ -1,176 +1,191 @@
 [
  {
-  "dur": 5.33,
+  "dur": 4.708,
   "segs": [
    {
     "text": "Sie fahren Freitag um sechzehn Uhr fünfundvierzig auf der A sieben.",
     "start": 0.0,
-    "end": 3.774
+    "end": 3.352
    },
    {
     "text": "Mit hundertdreißig.",
-    "start": 4.274,
-    "end": 5.33
+    "start": 3.672,
+    "end": 4.708
    }
   ]
  },
  {
-  "dur": 4.364,
+  "dur": 4.071,
   "segs": [
    {
     "text": "Im Rückspiegel nähert sich die Internationale Raumstation.",
     "start": 0.0,
-    "end": 3.034
+    "end": 2.985
    },
    {
     "text": "Mit Lichthupe.",
-    "start": 3.534,
-    "end": 4.364
+    "start": 3.305,
+    "end": 4.071
    }
   ]
  },
  {
-  "dur": 10.027,
+  "dur": 9.358,
   "segs": [
    {
     "text": "Die I S S ist hundertneun Meter breit, wiegt vierhundertzwanzig Tonnen, und fährt achtundzwanzigtausend Kilometer pro Stunde.",
     "start": 0.0,
-    "end": 7.573
+    "end": 7.124
    },
    {
     "text": "Zugelassen ist sie als Wohnmobil.",
-    "start": 8.073,
-    "end": 10.027
+    "start": 7.444,
+    "end": 9.358
    }
   ]
  },
  {
-  "dur": 6.574,
+  "dur": 6.188,
   "segs": [
    {
     "text": "Sie setzt den Blinker, und überholt links.",
     "start": 0.0,
-    "end": 2.227
+    "end": 2.246
    },
    {
     "text": "Das ist zulässig.",
-    "start": 2.727,
-    "end": 3.593
+    "start": 2.566,
+    "end": 3.44
    },
    {
     "text": "Paragraf fünf: Es ist links zu überholen.",
-    "start": 4.093,
-    "end": 6.574
+    "start": 3.76,
+    "end": 6.188
    }
   ]
  },
  {
-  "dur": 4.078,
+  "dur": 3.577,
   "segs": [
    {
     "text": "Ein Astronaut winkt aus dem Fenster.",
     "start": 0.0,
-    "end": 1.927
+    "end": 1.758
    },
    {
     "text": "Er zeigt auf Ihren Reifendruck.",
-    "start": 2.427,
-    "end": 4.078
+    "start": 2.078,
+    "end": 3.577
    }
   ]
  },
  {
-  "dur": 2.267,
+  "dur": 6.371,
+  "segs": [
+   {
+    "text": "Der Verkehrsfunk meldet: Raumstation auf der linken Spur.",
+    "start": 0.0,
+    "end": 3.219
+   },
+   {
+    "text": "Vierzehn Kilometer Stau.",
+    "start": 3.539,
+    "end": 4.884
+   },
+   {
+    "text": "Bitte nicht überholen.",
+    "start": 5.204,
+    "end": 6.371
+   }
+  ]
+ },
+ {
+  "dur": 2.231,
   "segs": [
    {
     "text": "In dreihundert Metern endet die Schwerkraft.",
     "start": 0.0,
-    "end": 2.267
+    "end": 2.231
    }
   ]
  },
  {
-  "dur": 1.378,
+  "dur": 1.292,
   "segs": [
    {
     "text": "Wie verhalten Sie sich richtig?",
     "start": 0.0,
-    "end": 1.378
+    "end": 1.292
    }
   ]
  },
  {
-  "dur": 11.483,
+  "dur": 7.232,
   "segs": [
    {
     "text": "Antwort A: Sie bilden eine Rettungsgasse.",
     "start": 0.0,
-    "end": 2.453
+    "end": 2.307
    },
    {
     "text": "Antwort B: Sie hupen.",
-    "start": 2.953,
-    "end": 4.345
+    "start": 2.627,
+    "end": 4.042
    },
    {
-    "text": "Antwort C: Sie beantragen eine eigene Umlaufbahn.",
-    "start": 4.845,
-    "end": 8.132
-   },
-   {
-    "text": "Antwort D: Sie reichen ein Käsebrot hinüber.",
-    "start": 8.632,
-    "end": 11.483
+    "text": "Antwort C: Sie reichen ein Käsebrot hinüber.",
+    "start": 4.362,
+    "end": 7.232
    }
   ]
  },
  {
-  "dur": 3.725,
+  "dur": 3.444,
   "segs": [
    {
-    "text": "Richtig ist D.",
+    "text": "Richtig ist C.",
     "start": 0.0,
-    "end": 0.917
+    "end": 0.966
    },
    {
     "text": "Ein Käsebrot darf nicht abgelehnt werden.",
-    "start": 1.417,
-    "end": 3.726
+    "start": 1.286,
+    "end": 3.444
    }
   ]
  },
  {
-  "dur": 7.715,
+  "dur": 7.024,
   "segs": [
    {
     "text": "Die I S S koppelt an Ihrer Anhängerkupplung an.",
     "start": 0.0,
-    "end": 2.832
+    "end": 2.669
    },
    {
     "text": "Sie ziehen sie jetzt in die Umlaufbahn.",
-    "start": 3.332,
-    "end": 5.312
+    "start": 2.989,
+    "end": 4.878
    },
    {
     "text": "Die Ausfahrt Kassel haben Sie verpasst.",
-    "start": 5.812,
-    "end": 7.715
+    "start": 5.198,
+    "end": 7.024
    }
   ]
  },
  {
-  "dur": 4.5,
+  "dur": 2.747,
   "segs": [
    {
-    "text": "A, B, C oder D?",
+    "text": "Null Fehlerpunkte.",
     "start": 0.0,
-    "end": 2.355
+    "end": 1.036
    },
    {
-    "text": "Schreiben Sie es in die Kommentare.",
-    "start": 2.855,
-    "end": 4.5
+    "text": "Frage achtzehn folgt.",
+    "start": 1.356,
+    "end": 2.747
    }
   ]
  }
