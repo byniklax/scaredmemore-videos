@@ -23,6 +23,9 @@ canvas{position:absolute;left:0;top:0}
 .card .row{font-weight:800;font-size:27px;color:#14161c;text-align:left;margin:3px 0}
 #cap{left:0;right:0;top:740px;text-align:center;font-family:Bebas,BebasX,Inter;font-size:118px;line-height:1;color:#fff;-webkit-text-stroke:13px #101216;paint-order:stroke fill;letter-spacing:1px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
 #cap span{display:inline-block}
+#hdr,#badge,#chips{display:none!important}
+#ttl{left:50%;top:150px;white-space:nowrap;font-family:Bebas,BebasX,Inter;font-size:92px;line-height:1;color:#ffd400;-webkit-text-stroke:11px #101216;paint-order:stroke fill;letter-spacing:2px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
+#sat2{left:26px;top:118px;background:rgba(16,18,22,.55);color:#fff;font-weight:800;font-size:15px;letter-spacing:2px;padding:5px 11px;border-radius:999px}
 #stamp{left:50%;top:540px;font-family:Bebas,Inter;font-size:96px;line-height:1;white-space:nowrap;color:#d92d20;border:9px solid #d92d20;border-radius:14px;padding:6px 26px 0;background:rgba(255,255,255,.9)}
 #quiz{left:40px;right:40px;top:252px;background:#fff;border:3px solid #0d5c4a;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.35);padding:15px 20px 12px}
 #quiz .qq{font-weight:800;font-size:25px;color:#0d5c4a;border-bottom:3px solid #e5e7ee;padding-bottom:9px;margin-bottom:6px}
@@ -35,6 +38,7 @@ canvas{position:absolute;left:0;top:0}
 <div id="stage"><canvas id="c" width="720" height="1280"></canvas><div id="ui">
 <div id="hdr" class="abs"><div class="k">THEORIEPRÜFUNG 2027 · KLASSE B · FRAGE 1</div><div class="q">Wie verhalten Sie sich richtig?</div><div class="sat">SATIRE</div></div><div id="badge" class="abs"><b>1</b><span>VON 30</span></div>
 <div id="chips" class="abs"><div class="chip">FR · 16:45</div><div class="chip">A7 · km 312</div><div class="chip" id="spd">130 km/h</div></div>
+<div id="ttl" class="abs">PRÜFUNGSFRAGE:</div><div id="sat2" class="abs">SATIRE</div>
 <div id="cards"></div>
 <div id="stamp" class="abs">NICHT ZULÄSSIG</div>
 <div id="quiz" class="abs"><div class="qq">Wie verhalten Sie sich richtig?</div><div id="opts"></div></div>
@@ -183,7 +187,7 @@ function ui(T){
     const ok=T>=seg(10,0)+.5;$('b2').innerHTML=ok?'<span style="color:#12a150">✓</span>':'';$('o2').style.background=ok?'#d9f7e5':'';}
   let w=null;for(const x of WORDS)if(T>=x.s-.03&&T<x.e+.03)w=x;
   const cw=$('capw');if(w){cw.textContent=w.disp;cw.style.color=YEL.includes(w.disp)?'#ffd400':(GRN.includes(w.disp)?'#3ddc84':(RED.includes(w.disp)?'#ff5a4d':'#fff'));const p=eob(pr(T,w.s-.03,w.s+.1));const sx=Math.min(1,640/(w.disp.length*47));cw.style.transform=`scale(${sx*lerp(.75,1,p)},${lerp(.75,1,p)})`;}else cw.textContent='';
-  popStyle($('cta'),T,seg(12,2),TOTAL+1);
+  popStyle($('cta'),T,seg(12,2),TOTAL+1);popStyle($('ttl'),T,.25,seg(0,3)-.05);
   const up=T>seg(11,1);$('spd').textContent=up?(Math.round(lerp(130,28000,eio(pr(T,seg(11,1),ST[12])))/10)*10).toLocaleString('de-DE')+' km/h':'130 km/h';
 }
 /* ---------- animation ---------- */
@@ -191,7 +195,7 @@ function render(T){
   const carZ0=-SPEED*T;
   const cA=seg(11,0),cB=seg(11,1)-.3,aA=seg(11,1),aB=ST[12]+1.4;
   let rel;
-  if(T<ST[2])rel=420;else if(T<ST[3])rel=lerp(420,22,eoc(pr(T,ST[2],ST[3]-.4)));else rel=22+Math.sin(T*2.1)*.35;
+  iss.visible=T>=ST[2];if(T<ST[2])rel=1500;else if(T<ST[3])rel=lerp(1500,22,eoc(pr(T,ST[2]+.2,ST[3]-.4)));else rel=22+Math.sin(T*2.1)*.35;
   if(T>cA)rel=lerp(rel,21.2,eio(pr(T,cA,cB)));
   const asc=eio(pr(T,aA,aB));const alt=asc*asc*900;const pitch=.5*Math.sin(Math.min(1,asc*1.4)*Math.PI/2)*(1-.6*pr(T,ST[12],ST[12]+1.5));
   const P=V(CX,alt,carZ0);
