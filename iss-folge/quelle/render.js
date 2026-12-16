@@ -14,11 +14,11 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
     for(let i=0;i<info.starts.length;i++)for(const f of fr){
       const end=i+1<info.starts.length?info.starts[i+1]:info.total;
       await p.evaluate(t=>render(t),info.starts[i]+(end-info.starts[i])*f);
-      await p.screenshot({path:path.join(__dirname,`test7/t${String(n++).padStart(2,'0')}.jpg`),type:'jpeg',quality:70});}
+      await p.screenshot({path:path.join(__dirname,`test9/t${String(n++).padStart(2,'0')}.jpg`),type:'jpeg',quality:70});}
   }else{
     const from=+process.argv[3],to=+process.argv[4];
     for(let f=from;f<to;f++){await p.evaluate(t=>render(t),f/30);
-      await p.screenshot({path:path.join(__dirname,`frames3/f${String(f).padStart(5,'0')}.jpg`),type:'jpeg',quality:93});}
+      await p.screenshot({path:path.join(__dirname,`frames5/f${String(f).padStart(5,'0')}.jpg`),type:'jpeg',quality:93});}
   }
   console.log(JSON.stringify(info));await b.close();
 })();
