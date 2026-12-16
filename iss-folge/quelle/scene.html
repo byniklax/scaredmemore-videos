@@ -23,7 +23,7 @@ canvas{position:absolute;left:0;top:0}
 .card .row{font-weight:800;font-size:27px;color:#14161c;text-align:left;margin:3px 0}
 #cap{left:0;right:0;top:740px;text-align:center;font-family:Bebas,BebasX,Inter;font-size:118px;line-height:1;color:#fff;-webkit-text-stroke:13px #101216;paint-order:stroke fill;letter-spacing:1px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
 #cap span{display:inline-block}
-#stamp{left:50%;top:540px;font-family:Bebas,Inter;font-size:104px;line-height:1;color:#12a150;border:9px solid #12a150;border-radius:14px;padding:6px 26px 0;background:rgba(255,255,255,.9)}
+#stamp{left:50%;top:540px;font-family:Bebas,Inter;font-size:96px;line-height:1;white-space:nowrap;color:#d92d20;border:9px solid #d92d20;border-radius:14px;padding:6px 26px 0;background:rgba(255,255,255,.9)}
 #quiz{left:40px;right:40px;top:252px;background:#fff;border:3px solid #0d5c4a;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.35);padding:15px 20px 12px}
 #quiz .qq{font-weight:800;font-size:25px;color:#0d5c4a;border-bottom:3px solid #e5e7ee;padding-bottom:9px;margin-bottom:6px}
 .opt{display:flex;align-items:center;gap:14px;font-weight:800;font-size:27px;color:#14161c;padding:9px 6px;border-radius:10px}
@@ -36,7 +36,7 @@ canvas{position:absolute;left:0;top:0}
 <div id="hdr" class="abs"><div class="k">THEORIEPRÜFUNG 2027 · KLASSE B · FRAGE 17</div><div class="q">Wie verhalten Sie sich richtig?</div><div class="sat">SATIRE</div></div><div id="badge" class="abs"><b>17</b><span>VON 30</span></div>
 <div id="chips" class="abs"><div class="chip">FR · 16:45</div><div class="chip">A7 · km 312</div><div class="chip" id="spd">130 km/h</div></div>
 <div id="cards"></div>
-<div id="stamp" class="abs">ZULÄSSIG</div>
+<div id="stamp" class="abs">NICHT ZULÄSSIG</div>
 <div id="quiz" class="abs"><div class="qq">Wie verhalten Sie sich richtig?</div><div id="opts"></div></div>
 <div id="cap" class="abs"><span id="capw"></span></div>
 <div id="cta" class="abs"><div class="t">FRAGE 18 FOLGT</div><div class="s">Folgen, um zu bestehen.</div></div>
@@ -86,7 +86,14 @@ const car=new THREE.Group();scene.add(car);
  car.add(box(.45,.16,.06,M(0xff3b30,{emissive:0xaa1100}),-.6,.85,2.21),box(.45,.16,.06,M(0xff3b30,{emissive:0xaa1100}),.6,.85,2.21),box(.4,.16,.06,M(0xfff6c0,{emissive:0xbbaa55}),-.6,.82,-2.21),box(.4,.16,.06,M(0xfff6c0,{emissive:0xbbaa55}),.6,.82,-2.21));
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.78,.2),new THREE.MeshBasicMaterial({map:texCanvas(256,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#1b3fa0';c.fillRect(0,0,26,h);c.fillStyle='#111';c.font='800 44px Inter';c.textAlign='center';c.fillText('KS·TP 17',140,48);})}));pl.position.set(0,.6,2.215);car.add(pl);
  const hitch=box(.1,.1,.5,bk,0,.5,2.4);car.add(hitch);}
-const jam=[];{const cols=[0xc0392b,0x2e6fb5,0x2f2f35,0xe0a020,0x8a8f98,0x3a8a5a,0xf4f5f7,0x7a3fa0];for(let i=0;i<22;i++){const g=new THREE.Group();const m=M(cols[i%8]);g.add(box(1.9,.62,4.4,m,0,.72,0),box(1.7,.6,2.3,m,0,1.32,.25),box(1.72,.42,2.0,M(0x23303f,{roughness:.3}),0,1.34,.25));for(const[x,z]of[[-.95,-1.4],[.95,-1.4],[-.95,1.45],[.95,1.45]]){const wh=cyl(.42,.42,.3,M(0x1b1c20),14);wh.rotation.z=Math.PI/2;wh.position.set(x,.42,z);g.add(wh);}g.userData={x:(i%2?-3.75:0),r:24+Math.floor(i/2)*7.2+(i%2)*2.5};scene.add(g);jam.push(g);}}
+const jam=[];{const cols=[0xc0392b,0x2e6fb5,0x2f2f35,0xe0a020,0x8a8f98,0x3a8a5a,0xf4f5f7,0x7a3fa0,0x1f8a8a,0xd96a2b];const gl=M(0x23303f,{roughness:.3}),bk=M(0x1b1c20);for(let i=0;i<150;i++){const g=new THREE.Group();const m=M(cols[(i*7)%10]);const k=Math.floor(i/2);g.add(box(1.9,.62,4.4,m,0,.72,0),box(1.7,.6,2.3,m,0,1.32,.25));if(k<24){g.add(box(1.72,.42,2.0,gl,0,1.34,.25));for(const[x,z]of[[-.95,-1.4],[.95,-1.4],[-.95,1.45],[.95,1.45]]){const wh=cyl(.42,.42,.3,bk,10);wh.rotation.z=Math.PI/2;wh.position.set(x,.42,z);g.add(wh);}}else g.children.forEach(c=>c.castShadow=false);g.userData={lane:i%2,i:k};scene.add(g);jam.push(g);}}
+const slow=new THREE.Group();scene.add(slow);{const be=M(0xc9b27a),wh=M(0xf4f1e6),gl=M(0x23303f,{roughness:.3}),bk=M(0x1b1c20);
+ slow.add(box(1.9,.62,4.4,be,0,.72,0),box(1.7,.6,2.3,be,0,1.32,.25),box(1.72,.42,2.0,gl,0,1.34,.25),box(1.5,.44,2.32,gl,0,1.34,.25));
+ slow.add(box(.1,.1,1.4,bk,0,.55,2.8),box(2.3,2.2,5.2,wh,0,1.75,6.2),box(2.34,.25,5.24,M(0xd96a2b),0,1.5,6.2),box(2.34,.6,1.3,gl,0,2.15,5.2),box(.9,.7,.06,gl,0,2.1,8.83),box(1.2,.14,.06,M(0xff3b30,{emissive:0xaa1100}),0,.95,8.83));
+ for(const[x,z]of[[-.95,-1.4],[.95,-1.4],[-.95,1.45],[.95,1.45],[-1.15,6.4],[1.15,6.4]]){const w=cyl(.42,.42,.3,bk,16);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);slow.add(w);}}
+{const hm=[M(0x7fa25a),M(0x6f9552),M(0x8aad62)];for(let i=0;i<16;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),hm[i%3]);const s=80+rnd()*90;h.scale.set(s*1.5,s*.3,s*1.4);const side=i%2?1:-1;wrapAdd(h,side*(520+rnd()*300),-8,rnd()*2400,2400);}
+ const fm=[M(0x9fb45a),M(0x74a04a),M(0xb8b565),M(0x6aa055)];for(let i=0;i<40;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(40+rnd()*50,50+rnd()*70),fm[i%4]);f.rotation.x=-Math.PI/2;f.receiveShadow=true;const side=i%2?1:-1;wrapAdd(f,side*(60+rnd()*170)+(side<0?-30:0),.03,rnd()*1600,1600);}
+ const rr=box(.3,.5,6000,M(0xc7ccd4),9.6,.8,0);road.add(rr);for(let i=0;i<40;i++)wrapAdd(box(.25,1,.25,M(0x9aa0aa)),9.6,.4,i*21,840);}
 // bread (in driver's hand out of left window)
 const bread=new THREE.Group();bread.add(box(.5,.12,.5,M(0xc98a4b)),box(.52,.05,.52,M(0xffd23f),0,.085,0),box(.5,.1,.5,M(0xd9a066),0,.16,0));scene.add(bread);
 const armCar=box(.16,.16,1.0,M(0x3b6fd6));scene.add(armCar);
@@ -106,7 +113,7 @@ const blink=[],heads=[];let astro,astroArm,astroArm2,armSeg1,armSeg2,armHand,tow
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.62),new THREE.MeshBasicMaterial({map:texCanvas(512,128,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#111';c.lineWidth=8;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#1b3fa0';c.fillRect(8,8,52,h-16);c.fillStyle='#111';c.font='800 86px Inter';c.textAlign='center';c.fillText('ISS·WM 98',285,96);})}));pl.position.set(0,3.2,15.75);iss.add(pl);
  const st=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.9),new THREE.MeshBasicMaterial({map:texCanvas(512,136,(c,w,h)=>{c.fillStyle='#ffd400';c.fillRect(0,0,w,h);c.fillStyle='#111';c.font='800 78px Inter';c.textAlign='center';c.fillText('WOHNMOBIL',w/2,96);})}));st.position.set(2.22,4.4,8);st.rotation.y=Math.PI/2;iss.add(st);
  // astronaut hatch on right side
- astro=new THREE.Group();astro.position.set(2.0,4.5,-2);iss.add(astro);
+ astro=new THREE.Group();astro.scale.x=-1;astro.position.set(-2.0,4.6,-10.5);iss.add(astro);
  astro.add(box(.5,1.5,1.5,M(0x2b3442),0,0,0));const body=box(.9,1.0,.8,wh,.6,-.1,0);astro.add(body);
  const helm=new THREE.Mesh(new THREE.SphereGeometry(.5,12,10),wh);helm.position.set(.75,.85,0);helm.castShadow=true;astro.add(helm);astro.add(box(.2,.42,.62,M(0x20242c,{roughness:.2}),1.14,.87,0));
  astroArm=new THREE.Group();astroArm.position.set(.8,.3,-.5);astroArm.add(box(.24,.9,.24,wh,0,.45,0));astro.add(astroArm);
@@ -131,11 +138,11 @@ earth.visible=false;scene.add(earth);
 
 /* ---------- timeline ---------- */
 let TM,ST=[],TOTAL=0,WORDS=[];
-const LEAD=.35,TAIL=.6,SPEED=36;
-const DISP={'I_S_S':'ISS','A_sieben':'A7','sechzehn_Uhr_fünfundvierzig':'16:45','hundertdreißig':'130','hundertneun':'109','vierhundertzwanzig':'420','achtundzwanzigtausend':'28.000','dreihundert':'300','Vierzehn':'14','achtzehn':'18','Null':'0','fünf':'§ 5','Paragraf':'PARAGRAF'};
-const YEL=['ISS','RAUMSTATION','WOHNMOBIL','KÄSEBROT','SCHWERKRAFT','LICHTHUPE','REIFENDRUCK','UMLAUFBAHN','KASSEL','ASTRONAUT','130','28.000','ANHÄNGERKUPPLUNG','RETTUNGSGASSE','STAU','VERKEHRSFUNK','14','FEHLERPUNKTE'],GRN=['ZULÄSSIG','RICHTIG'];
-function setup(tm){TM=tm;let a=.25;ST=tm.map(x=>{const s=a;a+=LEAD+x.dur+TAIL;return s;});TOTAL=a+1.6;
-  tm.forEach((ln,i)=>ln.segs.forEach(sg=>{let txt=sg.text.replace('I S S','I_S_S').replace('A sieben','A_sieben').replace('sechzehn Uhr fünfundvierzig','sechzehn_Uhr_fünfundvierzig');
+const LEAD=.3,TAIL=.5,SPEED=36,CX=-3.75;
+const DISP={'A_sieben':'A7','sechzehn_Uhr_fünfundvierzig':'16:45','hundertdreißig':'130','hundertachtundzwanzig':'128','elf':'11','hundertneun':'109','Vierhundertzwanzig':'420','achtundzwanzigtausend':'28.000','dreihundert':'300','vierzehn':'14','achtzehn':'18','Null':'0','vier':'4','siebzehn':'17'};
+const YEL=['RAUMSTATION','WOHNMOBIL','KÄSEBROT','SCHWERKRAFT','LICHTHUPE','UMLAUFBAHN','KASSEL','ASTRONAUT','130','128','28.000','ANHÄNGERKUPPLUNG','STAU','VERKEHRSFUNK','14','11','WOHNWAGEN','ÜBERHOLVORGANG','ERZIEHUNG','PRÜFUNGSFRAGE'],GRN=['RICHTIG','ABGESCHLOSSEN'],RED=['ZULÄSSIG'];
+function setup(tm){TM=tm;let a=.2;ST=tm.map(x=>{const s=a;a+=LEAD+x.dur+TAIL;return s;});TOTAL=a+1.8;
+  tm.forEach((ln,i)=>ln.segs.forEach(sg=>{let txt=sg.text.replace('A sieben','A_sieben').replace('sechzehn Uhr fünfundvierzig','sechzehn_Uhr_fünfundvierzig');
     const tk=txt.split(' ');const wt=tk.map(w=>w.replace(/_/g,'').length+2.5+(/[,:.?!]$/.test(w)?3:0));const tot=wt.reduce((x,y)=>x+y,0);let t=ST[i]+LEAD+sg.start;const d=sg.end-sg.start;
     tk.forEach((w,k)=>{const raw=w.replace(/[,:.?!]/g,'');const disp=(DISP[raw]||raw).toUpperCase();const e=t+d*wt[k]/tot;WORDS.push({s:t,e,disp});t=e;});}));
   buildUI();return{starts:ST,total:TOTAL};}
@@ -144,110 +151,103 @@ const seg=(i,j)=>ST[i]+LEAD+TM[i].segs[j].start, segE=(i,j)=>ST[i]+LEAD+TM[i].se
 let CARDS=[];const $=id=>document.getElementById(id);
 function card(html,a,b,cls=''){const d=document.createElement('div');d.className='card abs '+cls;d.innerHTML=html;$('cards').appendChild(d);CARDS.push({d,a,b});}
 function buildUI(){
-  card('<div class="t">⚠ RAUMSTATION VON HINTEN</div><div class="s">ABSTAND: UNTERSCHRITTEN</div>',seg(1,0)+.8,ST[2]-.1,'y');
-  card('<div class="s" style="text-align:left">FAHRZEUGDATEN</div><div class="row">↔ 109 m breit</div><div class="row">⚖ 420 t</div><div class="row">➤ 28.000 km/h</div>',seg(2,0)+1.0,seg(2,1)-.1);
-  card('<div class="t">ZULASSUNG: WOHNMOBIL</div><div class="s">FAHRZEUGART LT. FAHRZEUGSCHEIN</div>',seg(2,1)+.2,ST[3]-.1,'y');
-  card('<div class="t">ISS BLINKT LINKS</div>',seg(3,0)+.3,seg(3,1)-.1);
-  card('<div class="s">§ 5 Abs. 1 Straßenverkehrsordnung</div><div class="t">„Es ist links zu überholen.“</div>',seg(3,2)+.2,ST[4]-.1);
-  card('<div class="t">ASTRONAUT WINKT</div><div class="s">FREUNDLICH · SEIT 4 KM</div>',seg(4,0)+.5,seg(4,1)-.1);
-  card('<div class="t">REIFENDRUCK: 1,9 bar</div><div class="s">VORNE LINKS · ZU WENIG</div>',seg(4,1)+.3,ST[5]-.1,'y');
-  card('<div class="t">📻 VERKEHRSFUNK</div><div class="s">RAUMSTATION · LINKE SPUR</div>',seg(5,0)+.2,seg(5,1)-.1);
-  card('<div class="t">STAU: 14 km</div><div class="s">BITTE NICHT ÜBERHOLEN</div>',seg(5,1)+.15,ST[6]-.1,'y');
-  card('<div class="t">SCHWERKRAFT ENDET</div><div class="s">IN 300 m · RECHTS HALTEN</div>',seg(6,0)+.3,ST[7]-.1,'y');
-  card('<div class="t">KÄSEBROT ÜBERGEBEN ✓</div><div class="s">GOUDA · MITTELALT</div>',seg(9,1)+.3,ST[10]-.1,'y');
-  card('<div class="t">ISS ANGEKOPPELT</div><div class="s">ANHÄNGELAST: 420 t</div>',seg(10,0)+1.2,seg(10,1)-.1);
-  card('<div class="t">ZIEL: UMLAUFBAHN</div><div class="s">408 km · GERADEAUS</div>',seg(10,1)+.5,seg(10,2)-.1,'y');
-  card('<div class="t">AUSFAHRT KASSEL</div><div class="s" style="color:#d92d20">VERPASST</div>',seg(10,2)+.3,ST[11]-.1);
-  const O=[['A','Rettungsgasse bilden'],['B','Hupen'],['C','Käsebrot hinüberreichen']];
+  card('<div class="t">ÜBERHOLVORGANG LÄUFT</div><div class="s">LINKE SPUR · 130 km/h</div>',seg(0,3)+.1,ST[1]-.1);
+  card('<div class="t">WOHNWAGEN · 128 km/h</div><div class="s">MITTLERE SPUR · SEIT HANNOVER</div>',seg(1,0)+.4,seg(1,2)-.1);
+  card('<div class="t">RESTDAUER: 11 MIN</div><div class="s">ÜBERHOLVORGANG</div>',seg(1,2)+.2,ST[2]-.1,'y');
+  card('<div class="t">⚠ RAUMSTATION VON HINTEN</div><div class="s">28.000 km/h</div>',seg(2,0)+.9,seg(2,2)-.1,'y');
+  card('<div class="t">LICHTHUPE</div><div class="s">DAUERHAFT</div>',seg(2,2)+.1,ST[3]-.1);
+  card('<div class="s" style="text-align:left">FAHRZEUGDATEN</div><div class="row">↔ 109 m breit</div><div class="row">⚖ 420 t</div>',seg(3,0)+.5,seg(3,2)-.1);
+  card('<div class="t">ZULASSUNG: WOHNMOBIL</div><div class="s">FAHRZEUGART LT. FAHRZEUGSCHEIN</div>',seg(3,2)+.2,ST[4]-.1,'y');
+  card('<div class="t">ABSTAND: 4 m</div><div class="s">VORGESCHRIEBEN: 65 m</div>',seg(4,1)+.1,ST[5]-.1);
+  card('<div class="t">ASTRONAUT ZEIGT NACH RECHTS</div><div class="s">MIT NACHDRUCK</div>',seg(5,1)+.2,ST[6]-.1);
+  card('<div class="t">📻 VERKEHRSFUNK</div><div class="s">RAUMSTATION · LINKE SPUR</div>',seg(6,0)+.2,seg(6,1)-.1);
+  card('<div class="t">STAU: 14 km</div><div class="s">TENDENZ: STEIGEND</div>',seg(6,1)+.6,ST[7]-.1,'y');
+  card('<div class="t">SCHWERKRAFT ENDET</div><div class="s">IN 300 m · RECHTS HALTEN</div>',seg(7,0)+.3,ST[8]-.1,'y');
+  card('<div class="t">KÄSEBROT ÜBERGEBEN ✓</div><div class="s">GOUDA · MITTELALT</div>',seg(10,1)+1.3,ST[11]-.1,'y');
+  card('<div class="t">ISS ANGEKOPPELT</div><div class="s">ANHÄNGELAST: 420 t</div>',seg(11,0)+1.2,seg(11,1)-.1);
+  card('<div class="t">ZIEL: UMLAUFBAHN</div><div class="s">408 km · GERADEAUS</div>',seg(11,1)+.5,seg(11,2)-.1,'y');
+  card('<div class="t">AUSFAHRT KASSEL</div><div class="s" style="color:#d92d20">VERPASST</div>',seg(11,2)+.3,ST[12]-.1);
+  card('<div class="t">ÜBERHOLVORGANG ✓</div><div class="s">ABGESCHLOSSEN · WOHNWAGEN ÜBERHOLT</div>',seg(12,0)+.2,seg(12,2)-.1);
+  const O=[['A','Überholvorgang abbrechen'],['B','Kurz bremsen. Zur Erziehung.'],['C','Käsebrot nach hinten reichen']];
   $('opts').innerHTML=O.map((o,i)=>`<div class="opt" id="o${i}"><div class="bx" id="b${i}"></div><div class="l">${o[0]}</div><div>${o[1]}</div></div>`).join('');
 }
 function popStyle(el,t,a,b,extra=''){const pin=pr(t,a,a+.22),pout=pr(t,b-.15,b);const vis=t>=a&&t<b;el.style.display=vis?'':'none';if(vis){const s=eob(pin)*(1-pout);el.style.transform=`translateX(-50%) scale(${Math.max(.001,s)}) ${extra}`;el.style.opacity=1-pout;}}
+const OPT_SEG=[0,1,3];
 function ui(T){
   for(const c of CARDS)popStyle(c.d,T,c.a,c.b);
-  popStyle($('stamp'),T,seg(3,1)+.55,ST[4]-.1,'rotate(-9deg)');
-  // quiz
-  const qa=ST[7]+.1,qb=seg(9,1)+.2;const q=$('quiz');q.style.display=(T>=qa&&T<qb)?'':'none';
+  popStyle($('stamp'),T,seg(4,2)+.7,ST[5]-.1,'rotate(-9deg)');
+  const qa=ST[8]+.1,qb=seg(10,1)+.1;const q=$('quiz');q.style.display=(T>=qa&&T<qb)?'':'none';
   if(T>=qa&&T<qb){const s=eob(pr(T,qa,qa+.25))*(1-pr(T,qb-.15,qb));q.style.transform=`scale(${Math.max(.001,s)})`;
-    for(let i=0;i<3;i++){const a=seg(8,i)-.05;$('o'+i).style.visibility=T>=a?'visible':'hidden';$('o'+i).style.transform=`translateX(${(1-eoc(pr(T,a,a+.2)))*-40}px)`;}
-    const ok=T>=seg(9,0)+.55;$('b2').innerHTML=ok?'<span style="color:#12a150">✓</span>':'';$('o2').style.background=ok?'#d9f7e5':'';}
-  // captions
+    for(let i=0;i<3;i++){const a=seg(9,OPT_SEG[i])-.05;$('o'+i).style.visibility=T>=a?'visible':'hidden';$('o'+i).style.transform=`translateX(${(1-eoc(pr(T,a,a+.2)))*-40}px)`;}
+    const ok=T>=seg(10,0)+.5;$('b2').innerHTML=ok?'<span style="color:#12a150">✓</span>':'';$('o2').style.background=ok?'#d9f7e5':'';}
   let w=null;for(const x of WORDS)if(T>=x.s-.03&&T<x.e+.03)w=x;
-  const cw=$('capw');if(w){cw.textContent=w.disp;cw.style.color=YEL.includes(w.disp)?'#ffd400':(GRN.includes(w.disp)?'#3ddc84':'#fff');const p=eob(pr(T,w.s-.03,w.s+.1));const sx=Math.min(1,640/(w.disp.length*47));cw.style.transform=`scale(${sx*lerp(.75,1,p)},${lerp(.75,1,p)})`;}else cw.textContent='';
-  popStyle($('cta'),T,seg(11,1),TOTAL+1);
-  const up=T>seg(10,1);$('spd').textContent=up?(Math.round(lerp(130,28000,eio(pr(T,seg(10,1),ST[11])))/10)*10).toLocaleString('de-DE')+' km/h':'130 km/h';
+  const cw=$('capw');if(w){cw.textContent=w.disp;cw.style.color=YEL.includes(w.disp)?'#ffd400':(GRN.includes(w.disp)?'#3ddc84':(RED.includes(w.disp)?'#ff5a4d':'#fff'));const p=eob(pr(T,w.s-.03,w.s+.1));const sx=Math.min(1,640/(w.disp.length*47));cw.style.transform=`scale(${sx*lerp(.75,1,p)},${lerp(.75,1,p)})`;}else cw.textContent='';
+  popStyle($('cta'),T,seg(12,2),TOTAL+1);
+  const up=T>seg(11,1);$('spd').textContent=up?(Math.round(lerp(130,28000,eio(pr(T,seg(11,1),ST[12])))/10)*10).toLocaleString('de-DE')+' km/h':'130 km/h';
 }
 /* ---------- animation ---------- */
 function render(T){
   const carZ0=-SPEED*T;
-  // ---- ISS relative placement ----
-  const k=[ST[1],ST[2],ST[3],ST[4],ST[6],ST[10]];
-  let rel,ix=-4.6;
-  if(T<ST[1])rel=420;
-  else if(T<ST[2])rel=lerp(420,46,eoc(pr(T,ST[1],ST[2]-.2)));
-  else if(T<ST[3])rel=46;
-  else if(T<ST[4])rel=lerp(46,-1,eio(pr(T,ST[3]+.1,seg(3,1)+.6)));
-  else rel=-1;
-  // coupling + ascent
-  const cA=seg(10,0),cB=seg(10,1)-.3,aA=seg(10,1),aB=ST[11]+1.2;
-  const cp=eio(pr(T,cA,cB));
-  if(T>cA){rel=lerp(-1,23.5,cp);ix=lerp(-4.6,3.75,eio(pr(T,cA+(cB-cA)*.45,cB)));}
-  const asc=eio(pr(T,aA,aB));const alt=asc*asc*900;const pitch=.5*Math.sin(Math.min(1,asc*1.4)*Math.PI/2)*(1-.6*pr(T,ST[11],ST[11]+1.5));
-  const P=V(3.75,alt,carZ0);
+  const cA=seg(11,0),cB=seg(11,1)-.3,aA=seg(11,1),aB=ST[12]+1.4;
+  let rel;
+  if(T<ST[2])rel=420;else if(T<ST[3])rel=lerp(420,22,eoc(pr(T,ST[2],ST[3]-.4)));else rel=22+Math.sin(T*2.1)*.35;
+  if(T>cA)rel=lerp(rel,21.2,eio(pr(T,cA,cB)));
+  const asc=eio(pr(T,aA,aB));const alt=asc*asc*900;const pitch=.5*Math.sin(Math.min(1,asc*1.4)*Math.PI/2)*(1-.6*pr(T,ST[12],ST[12]+1.5));
+  const P=V(CX,alt,carZ0);
   car.position.copy(P);car.rotation.x=pitch;
   const back=V(0,-Math.sin(pitch),Math.cos(pitch));
-  if(T>cB){iss.position.copy(P).addScaledVector(back,rel);iss.position.x=ix;iss.rotation.x=pitch;}
-  else{iss.position.set(ix,0,carZ0+rel);iss.rotation.x=0;}
-  // tow bar
-  towbar.visible=T>cB-.2;if(towbar.visible)between(towbar,P.clone().addScaledVector(back,2.6).add(V(0,.5,0)),iss.position.clone().addScaledVector(back,-15.5).add(V(0,2.2*Math.cos(pitch),0)));
+  iss.position.copy(P).addScaledVector(back,rel);iss.position.y=alt-Math.sin(pitch)*rel;iss.rotation.x=pitch;
+  towbar.visible=T>cB-.2;if(towbar.visible)between(towbar,P.clone().addScaledVector(back,2.6).add(V(0,.5,0)),iss.position.clone().addScaledVector(back,-15.6).add(V(0,2.4*Math.cos(pitch),0)));
+  // slow caravan in the middle lane: we creep past it
+  slow.position.set(0,0,carZ0-7+T*.12);
+  // jam
+  jam.forEach(g=>{const u=g.userData;g.visible=T>ST[2]+.5;const z=u.lane?carZ0-7+T*.12+16+u.i*7.4:carZ0+Math.min(rel,60+ (rel-22)*.0)+21+u.i*7.4;g.position.set(u.lane?0:CX,0,z+Math.sin(T*1.3+u.i)*.3);});
   // lights
-  const fl=T>seg(1,1)-.2&&T<ST[2]?(Math.floor(T*7)%2):0;heads.forEach(h=>{h.material.emissiveIntensity=fl?3:.4;h.scale.setScalar(fl?1.9:1);});
-  const bl=T>ST[3]&&T<ST[4]+.5?(Math.floor(T*3.2)%2):0;blink.forEach(b=>{b.material.emissiveIntensity=bl?3:0;b.scale.setScalar(bl?1.5:1);});
-  // astronaut
+  const fl=T>seg(2,2)-.4&&T<ST[5]?(Math.floor(T*7)%2):0;heads.forEach(h=>{h.material.emissiveIntensity=fl?3:.4;h.scale.setScalar(fl?1.9:1);});
+  blink.forEach(b=>{b.visible=false;});iss.children.forEach(c=>{if(c.geometry&&c.geometry.type=='SphereGeometry'&&c.material.color.getHex()==0xff9500)c.visible=false;});
+  // astronaut: waves, then points to the right
   astroArm.rotation.x=Math.sin(T*9)*.5;astroArm.rotation.z=-.5;
-  astroArm2.rotation.z=T>seg(4,1)?lerp(0,1.0,eoc(pr(T,seg(4,1),seg(4,1)+.3))):0;astroArm2.rotation.x=T>seg(4,1)?Math.sin(T*14)*.12:0;
-  // bread + robot arm
-  const bA=seg(9,0)+.5,bB=seg(9,1)+.4,bC=ST[10]-.2;
-  const win=P.clone().add(V(-1.75,1.45,-.2));
-  const out=eoc(pr(T,ST[7],ST[7]+.6))*(1-pr(T,bB+.2,bB+.6));
-  const hand=win.clone().add(V(-.9*out,0,0));
-  armCar.visible=bread.visible=T>ST[7]&&T<cA+.5;
-  between2(armCar,win.clone().add(V(.3,0,0)),hand);
-  const base=iss.position.clone().add(V(2.2,5.2,2));
-  const reach=eio(pr(T,bA,bB)),ret=eio(pr(T,bB+.1,bC));
-  const rest=base.clone().add(V(.8,1.6,0));
+  const pt=eoc(pr(T,seg(5,1),seg(5,1)+.3));astroArm2.rotation.z=T>seg(5,1)?lerp(0,-2.3,pt):0;astroArm2.rotation.x=T>seg(5,1)?Math.sin(T*16)*.15:0;
+  // bread: only after the answer
+  const b0=seg(10,0)+.9,bA=seg(10,1)+.1,bB=seg(10,1)+1.2,bC=ST[11]-.25;
+  const win=P.clone().add(V(-.95,1.42,-.25));
+  const out=eoc(pr(T,b0,b0+.5))*(1-pr(T,bB+.2,bB+.6));
+  const hand=win.clone().add(V(-1.0*out,.05*out,0));
+  armCar.visible=T>b0&&T<bB+.6;bread.visible=T>b0&&T<bC+.2;
+  between2(armCar,win.clone().add(V(.25,0,0)),hand);
+  const base=iss.position.clone().add(V(-1.4,5.6,-13.6));
+  const reach=eio(pr(T,bA,bB)),ret=eio(pr(T,bB+.15,bC));
+  const rest=base.clone().add(V(-.6,1.4,-.8));
   const tip=rest.clone().lerp(hand.clone().add(V(0,.35,0)),reach*(1-ret));
-  const mid=base.clone().lerp(tip,.5).add(V(0,1.6-1.0*reach*(1-ret),0));
+  const mid=base.clone().lerp(tip,.5).add(V(-1.2*reach*(1-ret),2.2-.6*reach*(1-ret),0));
   between(armSeg1,base,mid);between(armSeg2,mid,tip);armHand.position.copy(tip);
-  if(T<bB)bread.position.copy(hand).add(V(-.2,.02,0));else bread.position.copy(tip).add(V(0,-.25,0));
+  if(T<bB)bread.position.copy(hand).add(V(-.15,.04,0));else bread.position.copy(tip).add(V(0,-.25,0));
   bread.scale.setScalar(T>bC?Math.max(.001,1-pr(T,bC,bC+.2)):1);
   armSeg1.visible=armSeg2.visible=armHand.visible=T<cB;
-  jam.forEach(g=>{g.visible=T>ST[4]-.5;g.position.set(g.userData.x,0,carZ0+g.userData.r+rel+1+Math.sin(T*1.3+g.userData.r)*.4);});
-  // signs
-  signG.position.set(10.2,0,-SPEED*ST[6]-118);signK.position.set(10.2,0,-SPEED*cA-150);
-  // ---- world wrap ----
-  for(const w of WRAP){const L=w.L;let z=carZ0+(((w.z0-carZ0)%L)+L)%L-L*.5;w.o.position.z=z;}
-  ground.position.z=road.position.z=carZ0;ground.position.x=0;
+  signG.position.set(10.2,0,-SPEED*ST[7]-125);signK.position.set(10.2,0,-SPEED*cA-150);
+  for(const w of WRAP){const L=w.L;w.o.position.z=carZ0+(((w.z0-carZ0)%L)+L)%L-L*.5;}
+  ground.position.z=road.position.z=carZ0;
   sun.position.set(P.x+60,P.y+110,P.z+40);sun.target.position.copy(P);
-  // ---- sky / space ----
-  const sp=pr(alt,120,800);scene.background.copy(SKY).lerp(SPACE,sp);scene.fog.color.set(0xcfe6fa).lerp(SPACE,sp);scene.fog.far=lerp(950,4000,sp);scene.fog.near=lerp(180,2500,sp);
+  const sp=pr(alt,120,800);scene.background.copy(SKY).lerp(SPACE,sp);scene.fog.color.set(0xd9e6ee).lerp(SPACE,sp);scene.fog.far=lerp(1300,4000,sp);scene.fog.near=lerp(220,2500,sp);
   stars.material.opacity=sp;stars.position.copy(P);skyU.mixv.value=sp;
   earth.visible=sp>.02;earth.position.set(P.x,-2600-2,P.z-200);ground.visible=road.visible=sp<.6;
   clouds.forEach(c=>c.visible=sp<.9);
   // ---- camera ----
   let cp_,cl_;const I=iss.position;
   const sc=(()=>{let i=ST.length-1;while(i>0&&T<ST[i])i--;return i;})();const u=pr(T,ST[sc],sc+1<ST.length?ST[sc+1]:TOTAL);
-  if(sc==0){cp_=P.clone().add(V(lerp(9,7,u),lerp(3.0,2.4,u),lerp(11,9,u)));cl_=P.clone().add(V(-1,2.6,-3));}
-  else if(sc==1){cp_=P.clone().add(V(lerp(3.2,2.4,u),lerp(2.0,2.4,u),-8.5));cl_=P.clone().add(V(-3.5,lerp(3,4,u),40));}
-  else if(sc==2){const a=lerp(-.55,.5,eio(u));cp_=I.clone().add(V(Math.sin(a)*40+4,lerp(15,10,u),-Math.cos(a)*40));cl_=I.clone().add(V(0,8,0));}
-  else if(sc==3){cp_=P.clone().add(V(lerp(5,4,u),lerp(4.2,3.6,u),lerp(15,12,u)));cl_=P.clone().add(V(-5,4.5,-12));}
-  else if(sc==4){const A=astro.getWorldPosition(V(0,0,0));cp_=P.clone().add(V(-.6,lerp(1.9,2.1,u),lerp(3.6,2.8,u)));cl_=A.clone().add(V(.6,lerp(.2,-.5,eio(pr(T,seg(4,1)-.2,seg(4,1)+.5))),0));}
-  else if(sc==5){cp_=P.clone().add(V(lerp(3.5,2.5,u),lerp(5.2,6.2,u),lerp(14,17,u)));cl_=P.clone().add(V(-2.4,.5,58));}
-  else if(sc==6){cp_=P.clone().add(V(1.6,3.2,11));cl_=P.clone().add(V(4.5,3.6,-60));}
-  else if(sc==7||sc==8){const uu=pr(T,ST[7],ST[9]);cp_=P.clone().add(V(lerp(12,9,uu),lerp(4.6,4.0,uu),lerp(-17,-13,uu)));cl_=P.clone().add(V(-3,5.2,2));}
-  else if(sc==9){cp_=P.clone().add(V(lerp(3.6,2.8,u),lerp(3.6,3.2,u),lerp(6.5,5.5,u)));cl_=P.clone().add(V(-3.2,2.9,-1.5));}
-  else if(sc==10){const a1=pr(T,cA,cB),a2=asc;cp_=P.clone().add(V(lerp(13,20,a2),lerp(6,4,a2),lerp(-17,-30,a2)));cl_=P.clone().addScaledVector(back,lerp(2,12,a1)).add(V(-1,lerp(1,3,a1),0));}
+  if(sc==0){cp_=P.clone().add(V(lerp(-5.5,-4.5,u),lerp(5.2,4.4,u),lerp(15,12,u)));cl_=P.clone().add(V(2.4,1.2,-5));}
+  else if(sc==1){cp_=P.clone().add(V(1.9,lerp(3.4,2.8,u),lerp(-14,-12,u)));cl_=P.clone().add(V(1.9,1.3,2));}
+  else if(sc==2){cp_=P.clone().add(V(lerp(-2.6,-2.0,u),lerp(2.1,2.5,u),-8.5));cl_=P.clone().add(V(.6,lerp(3,4.2,u),40));}
+  else if(sc==3){const a=lerp(-.6,.45,eio(u));cp_=I.clone().add(V(Math.sin(a)*40+4,lerp(15,10,u),-Math.cos(a)*40-6));cl_=I.clone().add(V(0,7,-6));}
+  else if(sc==4){cp_=P.clone().add(V(lerp(-14,-11.5,u),lerp(3.6,3.0,u),lerp(1,3,u)));cl_=P.clone().add(V(0,2.6,4.5));}
+  else if(sc==5){const A=astro.getWorldPosition(V(0,0,0));cp_=P.clone().add(V(lerp(-3.6,-3.0,u),lerp(2.4,2.7,u),lerp(1.0,2.0,u)));cl_=A.clone().add(V(-.6,.3,0));}
+  else if(sc==6){cp_=P.clone().add(V(lerp(13,10,u),lerp(15,19,u),lerp(-20,-26,u)));cl_=P.clone().add(V(-1.5,0,70));}
+  else if(sc==7){cp_=P.clone().add(V(6.5,4.6,9));cl_=P.clone().add(V(9,3.8,-60));}
+  else if(sc==8||sc==9){const uu=pr(T,ST[8],ST[10]);cp_=P.clone().add(V(lerp(13,10,uu),lerp(4.4,3.8,uu),lerp(-17,-13,uu)));cl_=P.clone().add(V(1,5.6,6));}
+  else if(sc==10){cp_=P.clone().add(V(lerp(-6.2,-5.4,u),lerp(2.9,2.6,u),lerp(-6.5,-5.5,u)));cl_=P.clone().add(V(-1.3,1.9,3.5));}
+  else if(sc==11){const a1=pr(T,cA,cB),a2=asc;cp_=P.clone().add(V(lerp(14,21,a2),lerp(6,4,a2),lerp(-16,-30,a2)));cl_=P.clone().addScaledVector(back,lerp(3,12,a1)).add(V(-1,lerp(1.5,3,a1),0));}
   else{const a=lerp(.5,1.1,u);cp_=P.clone().add(V(Math.sin(a)*34,17,-Math.cos(a)*34+8));cl_=P.clone().addScaledVector(back,11).add(V(0,-4,0));}
-  cam.position.copy(cp_);cam.lookAt(cl_);sky.position.copy(cp_);cam.fov=sc==2?60:52;cam.updateProjectionMatrix();
+  cam.position.copy(cp_);cam.lookAt(cl_);sky.position.copy(cp_);cam.fov=(sc==3||sc==6)?60:52;cam.updateProjectionMatrix();
   renderer.render(scene,cam);ui(T);
 }
 function between2(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,1,Math.max(.05,d.length()));m.lookAt(b);}

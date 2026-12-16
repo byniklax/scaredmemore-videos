@@ -1,191 +1,241 @@
 [
  {
-  "dur": 4.708,
+  "dur": 7.037,
   "segs": [
    {
-    "text": "Sie fahren Freitag um sechzehn Uhr fünfundvierzig auf der A sieben.",
+    "text": "Frage siebzehn.",
     "start": 0.0,
-    "end": 3.352
+    "end": 0.94
+   },
+   {
+    "text": "Freitag, sechzehn Uhr fünfundvierzig.",
+    "start": 1.16,
+    "end": 3.314
+   },
+   {
+    "text": "A sieben bei Kassel.",
+    "start": 3.534,
+    "end": 4.641
+   },
+   {
+    "text": "Sie überholen.",
+    "start": 4.861,
+    "end": 5.712
    },
    {
     "text": "Mit hundertdreißig.",
-    "start": 3.672,
-    "end": 4.708
+    "start": 5.932,
+    "end": 7.037
    }
   ]
  },
  {
-  "dur": 4.071,
+  "dur": 6.281,
+  "segs": [
+   {
+    "text": "Rechts neben Ihnen fährt ein Wohnwagen.",
+    "start": 0.0,
+    "end": 1.881
+   },
+   {
+    "text": "Mit hundertachtundzwanzig.",
+    "start": 2.101,
+    "end": 3.583
+   },
+   {
+    "text": "Ihr Überholvorgang dauert noch elf Minuten.",
+    "start": 3.803,
+    "end": 6.281
+   }
+  ]
+ },
+ {
+  "dur": 5.931,
   "segs": [
    {
     "text": "Im Rückspiegel nähert sich die Internationale Raumstation.",
     "start": 0.0,
-    "end": 2.985
+    "end": 3.119
    },
    {
-    "text": "Mit Lichthupe.",
-    "start": 3.305,
-    "end": 4.071
+    "text": "Mit achtundzwanzigtausend.",
+    "start": 3.339,
+    "end": 4.735
+   },
+   {
+    "text": "Sie gibt Lichthupe.",
+    "start": 4.955,
+    "end": 5.931
    }
   ]
  },
  {
-  "dur": 9.358,
+  "dur": 5.658,
   "segs": [
    {
-    "text": "Die I S S ist hundertneun Meter breit, wiegt vierhundertzwanzig Tonnen, und fährt achtundzwanzigtausend Kilometer pro Stunde.",
+    "text": "Fahrzeugdaten: hundertneun Meter breit.",
     "start": 0.0,
-    "end": 7.124
+    "end": 2.332
    },
    {
-    "text": "Zugelassen ist sie als Wohnmobil.",
-    "start": 7.444,
-    "end": 9.358
+    "text": "Vierhundertzwanzig Tonnen.",
+    "start": 2.552,
+    "end": 3.932
+   },
+   {
+    "text": "Zugelassen als Wohnmobil.",
+    "start": 4.152,
+    "end": 5.658
    }
   ]
  },
  {
-  "dur": 6.188,
+  "dur": 4.795,
   "segs": [
    {
-    "text": "Sie setzt den Blinker, und überholt links.",
+    "text": "Die Raumstation fährt zu dicht auf.",
     "start": 0.0,
-    "end": 2.246
+    "end": 1.807
    },
    {
-    "text": "Das ist zulässig.",
-    "start": 2.566,
-    "end": 3.44
+    "text": "Abstand: vier Meter.",
+    "start": 2.027,
+    "end": 3.403
    },
    {
-    "text": "Paragraf fünf: Es ist links zu überholen.",
-    "start": 3.76,
-    "end": 6.188
+    "text": "Das ist nicht zulässig.",
+    "start": 3.623,
+    "end": 4.795
    }
   ]
  },
  {
-  "dur": 3.577,
+  "dur": 3.179,
   "segs": [
    {
-    "text": "Ein Astronaut winkt aus dem Fenster.",
+    "text": "Ein Astronaut lehnt sich aus der Luke.",
     "start": 0.0,
-    "end": 1.758
+    "end": 1.927
    },
    {
-    "text": "Er zeigt auf Ihren Reifendruck.",
-    "start": 2.078,
-    "end": 3.577
+    "text": "Er zeigt nach rechts.",
+    "start": 2.147,
+    "end": 3.179
    }
   ]
  },
  {
-  "dur": 6.371,
+  "dur": 5.088,
   "segs": [
    {
     "text": "Der Verkehrsfunk meldet: Raumstation auf der linken Spur.",
     "start": 0.0,
-    "end": 3.219
+    "end": 3.142
    },
    {
-    "text": "Vierzehn Kilometer Stau.",
-    "start": 3.539,
-    "end": 4.884
-   },
-   {
-    "text": "Bitte nicht überholen.",
-    "start": 5.204,
-    "end": 6.371
+    "text": "Dahinter vierzehn Kilometer Stau.",
+    "start": 3.362,
+    "end": 5.088
    }
   ]
  },
  {
-  "dur": 2.231,
+  "dur": 2.19,
   "segs": [
    {
     "text": "In dreihundert Metern endet die Schwerkraft.",
     "start": 0.0,
-    "end": 2.231
+    "end": 2.19
    }
   ]
  },
  {
-  "dur": 1.292,
+  "dur": 1.518,
   "segs": [
    {
     "text": "Wie verhalten Sie sich richtig?",
     "start": 0.0,
-    "end": 1.292
+    "end": 1.518
    }
   ]
  },
  {
-  "dur": 7.232,
+  "dur": 7.462,
   "segs": [
    {
-    "text": "Antwort A: Sie bilden eine Rettungsgasse.",
+    "text": "A: Sie brechen den Überholvorgang ab.",
     "start": 0.0,
-    "end": 2.307
+    "end": 2.042
    },
    {
-    "text": "Antwort B: Sie hupen.",
-    "start": 2.627,
-    "end": 4.042
+    "text": "B: Sie bremsen kurz.",
+    "start": 2.262,
+    "end": 3.806
    },
    {
-    "text": "Antwort C: Sie reichen ein Käsebrot hinüber.",
-    "start": 4.362,
-    "end": 7.232
+    "text": "Zur Erziehung.",
+    "start": 4.026,
+    "end": 4.955
+   },
+   {
+    "text": "C: Sie reichen ein Käsebrot nach hinten.",
+    "start": 5.175,
+    "end": 7.462
    }
   ]
  },
  {
-  "dur": 3.444,
+  "dur": 3.385,
   "segs": [
    {
     "text": "Richtig ist C.",
     "start": 0.0,
-    "end": 0.966
+    "end": 1.046
    },
    {
     "text": "Ein Käsebrot darf nicht abgelehnt werden.",
-    "start": 1.286,
-    "end": 3.444
+    "start": 1.266,
+    "end": 3.385
    }
   ]
  },
  {
-  "dur": 7.024,
+  "dur": 6.694,
   "segs": [
    {
-    "text": "Die I S S koppelt an Ihrer Anhängerkupplung an.",
+    "text": "Die Raumstation koppelt an Ihrer Anhängerkupplung an.",
     "start": 0.0,
-    "end": 2.669
+    "end": 2.74
    },
    {
-    "text": "Sie ziehen sie jetzt in die Umlaufbahn.",
-    "start": 2.989,
-    "end": 4.878
+    "text": "Sie ziehen sie in die Umlaufbahn.",
+    "start": 2.96,
+    "end": 4.618
    },
    {
     "text": "Die Ausfahrt Kassel haben Sie verpasst.",
-    "start": 5.198,
-    "end": 7.024
+    "start": 4.838,
+    "end": 6.694
    }
   ]
  },
  {
-  "dur": 2.747,
+  "dur": 4.77,
   "segs": [
    {
-    "text": "Null Fehlerpunkte.",
+    "text": "Der Überholvorgang ist abgeschlossen.",
     "start": 0.0,
-    "end": 1.036
+    "end": 2.124
+   },
+   {
+    "text": "Null Fehlerpunkte.",
+    "start": 2.344,
+    "end": 3.343
    },
    {
     "text": "Frage achtzehn folgt.",
-    "start": 1.356,
-    "end": 2.747
+    "start": 3.563,
+    "end": 4.77
    }
   ]
  }
