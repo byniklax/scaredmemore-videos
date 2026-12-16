@@ -18,7 +18,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   }else{
     const from=+process.argv[3],to=+process.argv[4];
     for(let f=from;f<to;f++){await p.evaluate(t=>render(t),f/30);
-      await p.screenshot({path:path.join(__dirname,`frames8/f${String(f).padStart(5,'0')}.jpg`),type:'jpeg',quality:93});}
+      await p.screenshot({path:path.join(__dirname,`frames9/f${String(f).padStart(5,'0')}.jpg`),type:'jpeg',quality:93});}
   }
   console.log(JSON.stringify(info));await b.close();
 })();
